@@ -14,6 +14,9 @@
 <style>
   :root {
     --doc-font-size: 15px;
+    --doc-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --doc-line-height: 1.72;
+    --doc-max-width: 100%;
   }
   :root[data-theme="light"] {
     --bg-main: #f6f5f0;
@@ -53,6 +56,46 @@
     --hl-red: #f87171;
     --hl-text: #090d16;
     --code-bg: #090b0e;
+  }
+
+  :root[data-theme="amoled"] {
+    --bg-main: #000000;
+    --bg-sidebar: #07080a;
+    --bg-card: #0b0d12;
+    --bg-header: #141821;
+    --bg-input: #050608;
+    --text-main: #d4d8e1;
+    --text-muted: #8b95a7;
+    --border: #1e2430;
+    --accent: #3b82f6;
+    --accent-hover: #2563eb;
+    --danger: #ef4444;
+    --success: #22c55e;
+    --hl-yellow: #fde047;
+    --hl-green: #4ade80;
+    --hl-red: #f87171;
+    --hl-text: #090d16;
+    --code-bg: #050608;
+  }
+
+  :root[data-theme="sepia"] {
+    --bg-main: #f4ecd8;
+    --bg-sidebar: #ebe0c6;
+    --bg-card: #fbf6e9;
+    --bg-header: #e6d9bc;
+    --bg-input: #fffdf7;
+    --text-main: #3b2f2f;
+    --text-muted: #766654;
+    --border: #d6c7a7;
+    --accent: #8c5a2b;
+    --accent-hover: #70451e;
+    --danger: #b91c1c;
+    --success: #15803d;
+    --hl-yellow: #fde68a;
+    --hl-green: #bbf7d0;
+    --hl-red: #fecaca;
+    --hl-text: #29201a;
+    --code-bg: #efe6cf;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -105,6 +148,11 @@
     display: flex;
     align-items: center;
     gap: 5px;
+  }
+  @media (max-width: 430px) {
+    .navbar { padding: 6px 8px; gap: 4px; }
+    .navbar button { padding: 5px 7px; font-size: 11.5px; }
+    .nav-left, .nav-right { gap: 4px; }
   }
 
   /* BARIS 2: SUB-BAR */
@@ -303,6 +351,10 @@
     border-radius: 8px;
     margin-bottom: 10px;
     overflow: hidden;
+    max-width: var(--doc-max-width);
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
   }
   .clip-header {
     padding: 9px 11px;
@@ -382,15 +434,16 @@
     border: 1px solid var(--border);
     border-radius: 6px;
     padding: 12px;
-    font-family: monospace;
+    font-family: var(--doc-font-family);
     font-size: var(--doc-font-size);
-    line-height: 1.65;
+    line-height: var(--doc-line-height);
     resize: vertical;
   }
 
   .md-view {
+    font-family: var(--doc-font-family);
     font-size: var(--doc-font-size);
-    line-height: 1.72;
+    line-height: var(--doc-line-height);
     word-break: break-word;
   }
   .md-view h1, .md-view h2, .md-view h3 { margin: 14px 0 6px 0; line-height: 1.3; }
@@ -445,37 +498,348 @@
     border-radius: 6px; font-size: 12.5px; font-weight: 600;
     display: none; z-index: 200; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
   }
+
+  /* MODE FOKUS EDIT LAYAR PENUH */
+  body.editing-focus .navbar,
+  body.editing-focus .subbar,
+  body.editing-focus .topic-bar,
+  body.editing-focus .sidebar,
+  body.editing-focus .sidebar-backdrop {
+    display: none !important;
+  }
+  body.editing-focus .clip-container {
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  body.editing-focus .clip-card.is-editing {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    height: 100%;
+    max-width: none;
+    width: 100%;
+  }
+  body.editing-focus .clip-card.is-editing .clip-header {
+    cursor: default;
+    flex-shrink: 0;
+    padding: 8px 10px;
+    flex-wrap: nowrap;
+  }
+  body.editing-focus .clip-card.is-editing .clip-title-input {
+    background: var(--bg-input);
+    border-color: var(--border);
+    padding: 5px 8px;
+  }
+  body.editing-focus .clip-card.is-editing .clip-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 10px 10px 10px;
+    overflow: hidden;
+    min-height: 0;
+  }
+  body.editing-focus .clip-card.is-editing .hl-toolbar {
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    flex-shrink: 0;
+  }
+  body.editing-focus .clip-card.is-editing .editor-area {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+    resize: none;
+  }
+
+  /* EKSPOR PDF BAWAAN BROWSER */
+  #printContainerEl {
+    display: none;
+  }
+  @page {
+    margin: 14mm 12mm;
+  }
+  @media print {
+    html, body {
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: visible !important;
+      display: block !important;
+      background: #ffffff !important;
+      color: #111827 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .navbar, .subbar, .app-body, .modal, .toast, .reading-focus-bar, .scroll-fab {
+      display: none !important;
+    }
+    #printContainerEl {
+      display: block !important;
+      width: 100%;
+      background: #ffffff !important;
+      color: #111827 !important;
+      font-size: var(--doc-font-size);
+      line-height: 1.72;
+    }
+    #printContainerEl .print-doc-header {
+      border-bottom: 2px solid #1f2937;
+      padding-bottom: 10px;
+      margin-bottom: 18px;
+    }
+    #printContainerEl .print-doc-header h1 {
+      font-size: 1.5em;
+      color: #111827;
+      margin-bottom: 4px;
+    }
+    #printContainerEl .print-doc-meta {
+      font-size: 0.85em;
+      color: #4b5563;
+    }
+    #printContainerEl .print-clip-section {
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #d1d5db;
+    }
+    #printContainerEl .print-clip-section:last-child {
+      border-bottom: none;
+    }
+    #printContainerEl .print-clip-title {
+      font-size: 1.18em;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 8px;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    #printContainerEl .md-view h1,
+    #printContainerEl .md-view h2,
+    #printContainerEl .md-view h3 {
+      color: #111827;
+      border-color: #d1d5db;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
+    #printContainerEl .md-view pre {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    #printContainerEl .md-view code {
+      background: #f1f5f9 !important;
+      color: #0f172a !important;
+    }
+    #printContainerEl .md-view pre code {
+      background: transparent !important;
+    }
+    #printContainerEl .md-view table {
+      display: table !important;
+      width: 100% !important;
+      overflow: visible !important;
+    }
+    #printContainerEl .md-view th {
+      background: #e2e8f0 !important;
+      color: #111827 !important;
+    }
+    #printContainerEl .md-view th,
+    #printContainerEl .md-view td {
+      border: 1px solid #cbd5e1 !important;
+      color: #111827 !important;
+      word-break: break-word;
+    }
+    #printContainerEl mark.hl-y {
+      background: #fef08a !important;
+      color: #111827 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    #printContainerEl mark.hl-g {
+      background: #bbf7d0 !important;
+      color: #111827 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    #printContainerEl mark.hl-r {
+      background: #fecaca !important;
+      color: #111827 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
+
+  /* MODE BACA FOKUS */
+  body.reading-focus .navbar,
+  body.reading-focus .subbar,
+  body.reading-focus .topic-bar,
+  body.reading-focus .sidebar,
+  body.reading-focus .sidebar-backdrop {
+    display: none !important;
+  }
+  body.reading-focus .clip-container {
+    padding: 18px 14px 96px 14px;
+  }
+  body.reading-focus .clip-card {
+    border-color: transparent;
+    box-shadow: none;
+  }
+  body.reading-focus .clip-header {
+    background: transparent;
+    border-bottom: 1px dashed var(--border);
+    padding: 8px 6px;
+  }
+  .reading-focus-bar {
+    position: fixed;
+    top: auto;
+    left: auto;
+    right: 14px;
+    bottom: 18px;
+    transform: none;
+    z-index: 60;
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: var(--bg-header);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    opacity: 0.86;
+    transition: opacity 0.2s ease;
+  }
+  .reading-focus-bar:hover { opacity: 1; }
+  body.reading-focus .reading-focus-bar { display: flex; }
+
+  /* PANEL PENGATURAN TAMPILAN */
+  .display-section {
+    margin-bottom: 14px;
+  }
+  .display-section:last-of-type {
+    margin-bottom: 8px;
+  }
+  .display-section-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .option-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .option-grid-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .opt-btn {
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-size: 12.5px;
+    font-weight: 600;
+    justify-content: flex-start;
+    gap: 7px;
+  }
+  .opt-btn.center {
+    justify-content: center;
+  }
+  .opt-btn.active {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    color: var(--accent);
+  }
+  .theme-swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+    border: 1px solid rgba(128, 128, 128, 0.45);
+    flex-shrink: 0;
+  }
+
+  /* TOMBOL MENGAMBANG SCROLL CEPAT */
+  .scroll-fab {
+    position: fixed;
+    right: 14px;
+    bottom: 20px;
+    z-index: 55;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .scroll-fab.visible {
+    opacity: 0.9;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+  .scroll-fab button {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    padding: 0;
+    font-size: 16px;
+    background: var(--bg-header);
+    color: var(--text-main);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+  }
+  .scroll-fab button:disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  body.editing-focus .scroll-fab { display: none !important; }
+  body.reading-focus .scroll-fab { bottom: 68px; }
+
+  /* IKON STABILO SVG */
+  .hl-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    display: inline-block;
+  }
 </style>
 </head>
 <body>
 
-  <!-- BARIS 1: KIRI (BAB & PASTE) | KANAN ([ ⬇️ HTML ] [ 📲 PWA ] [ 🌓 Tema ]) -->
+  <!-- BARIS 1: KIRI (BAB, PASTE, BARU) | KANAN (FOKUS, PENGATURAN TAMPILAN) -->
   <nav class="navbar">
     <div class="nav-left">
-      <button onclick="toggleSidebar()" id="btnSidebarToggle">☰ Bab (1)</button>
-      <button class="btn-primary" onclick="triggerSmartPaste()">📋 + Paste</button>
-      <button onclick="createBlankClip()" title="Tambah Lipatan Kosong">➕</button>
+      <button class="btn-primary" onclick="toggleSidebar()" id="btnSidebarToggle">â˜° Bab</button>
+      <button class="btn-primary" onclick="triggerSmartPaste()">ðŸ“‹ + Paste</button>
+      <button class="btn-primary" onclick="createBlankClip()" title="Tambah Lipatan Kosong">âž• Baru</button>
     </div>
     <div class="nav-right">
-      <button class="btn-sm" onclick="toggleTheme()" title="Ganti Mode Gelap/Terang">🌓 Tema</button>
+      <button class="btn-sm" id="btnReadingFocus" onclick="toggleReadingFocus()" title="Mode Baca Fokus">ðŸ“– Fokus</button>
+      <button class="btn-sm" id="btnDisplaySettings" onclick="openDisplayModal()" title="Pengaturan Tampilan & Tema">âš™ï¸</button>
     </div>
   </nav>
 
-  <!-- BARIS 2: KIRI (ALAT & CLOUD) | KANAN BAWAH TOGGLE TEMA ([ 🔍+ ] [ 15px ] [ 🔍- ]) -->
+  <!-- BARIS 2: KIRI (ALAT & CLOUD) | KANAN BAWAH TOGGLE TEMA ([ ðŸ”- ] [ 15px ] [ ðŸ”+ ]) -->
   <div class="subbar">
     <div class="subbar-tools">
-      <button class="btn-sm btn-primary" onclick="openCloudModal()">☁️ Cloud Sync</button>
-      <button class="btn-sm" onclick="setAllClipsOpen(true)">▼ Buka</button>
-      <button class="btn-sm" onclick="setAllClipsOpen(false)">▶ Lipat</button>
-      <button class="btn-sm" onclick="saveBackupJSON()">💾 Save</button>
-      <button class="btn-sm" onclick="document.getElementById('fileInput').click()">📂 Load</button>
+      <button class="btn-sm btn-primary" onclick="openCloudModal()">â˜ï¸ Cloud Sync</button>
+      <button class="btn-sm" id="btnToggleAllClips" onclick="toggleAllClips()" title="Lipat semua bagian">â–¶ Lipat</button>
+      <button class="btn-sm" onclick="saveBackupJSON()">ðŸ’¾ Save</button>
+      <button class="btn-sm" onclick="document.getElementById('fileInput').click()">ðŸ“‚ Load</button>
       <input type="file" id="fileInput" accept=".json,.md,.txt" style="display:none" onchange="handleFileLoad(event)">
-      <button class="btn-sm" onclick="exportActiveMarkdown()">📥 .MD</button>
+      <button class="btn-sm" onclick="exportActiveMarkdown()">ðŸ“¥ .MD</button>
+      <button class="btn-sm" onclick="exportActivePDF()" title="Cetak / Simpan Bab Aktif sebagai PDF">ðŸ“„ .PDF</button>
     </div>
     <div class="zoom-group">
-      <button class="btn-sm" onclick="changeZoom(1)" title="Perbesar Teks">🔍+</button>
+      <button class="btn-sm" onclick="changeZoom(-1)" title="Perkecil Teks">ðŸ”-</button>
       <span class="zoom-badge" id="zoomLabel">15px</span>
-      <button class="btn-sm" onclick="changeZoom(-1)" title="Perkecil Teks">🔍-</button>
+      <button class="btn-sm" onclick="changeZoom(1)" title="Perbesar Teks">ðŸ”+</button>
     </div>
   </div>
 
@@ -485,12 +849,12 @@
 
     <aside class="sidebar" id="sidebarPanel">
       <div class="sidebar-top">
-        <input type="text" id="searchBox" placeholder="🔍 Cari..." oninput="onSearchInput(this.value)">
+        <input type="text" id="searchBox" placeholder="ðŸ” Cari..." oninput="onSearchInput(this.value)">
         <button class="btn-primary" onclick="addTopic()">+ Bab</button>
       </div>
       <ul class="topic-list" id="topicListEl"></ul>
       <div class="sidebar-footer">
-        <span id="saveIndicator">✓ Lokal Aktif</span>
+        <span id="saveIndicator">âœ“ Lokal Aktif</span>
         <span id="globalWordCount">0w</span>
       </div>
     </aside>
@@ -499,7 +863,7 @@
       <div class="topic-bar">
         <input type="text" id="topicTitleInput" class="topic-title-input" oninput="updateTopicTitle(this.value)" placeholder="Judul Bab...">
         <span id="topicMetaText" style="font-size:11.5px; color:var(--text-muted); white-space:nowrap;">0 bagian</span>
-        <button class="btn-danger btn-sm" onclick="removeCurrentTopic()" title="Hapus Bab">🗑️</button>
+        <button class="btn-danger btn-sm" onclick="removeCurrentTopic()" title="Hapus Bab">ðŸ—‘ï¸</button>
       </div>
       <div class="clip-container" id="clipContainerEl"></div>
     </section>
@@ -508,7 +872,7 @@
   <!-- MODAL 1: PASTE MANUAL FALLBACK -->
   <div class="modal" id="pasteModalEl">
     <div class="modal-card">
-      <h3 style="margin-bottom:6px; font-size:15px;">📋 Tempel Output AI</h3>
+      <h3 style="margin-bottom:6px; font-size:15px;">ðŸ“‹ Tempel Output AI</h3>
       <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
         Tekan lama lalu pilih <b>Tempel (Paste)</b> atau tekan <b>Ctrl+V</b>:
       </p>
@@ -524,8 +888,8 @@
   <div class="modal" id="cloudModalEl">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-        <h3 style="font-size:15.5px;">☁️ Cloud Sync (Push / Pull)</h3>
-        <button class="btn-sm" onclick="toggleAdvancedCloud()" title="Pengaturan koneksi">⚙️</button>
+        <h3 style="font-size:15.5px;">â˜ï¸ Cloud Sync (Push / Pull)</h3>
+        <button class="btn-sm" onclick="toggleAdvancedCloud()" title="Pengaturan koneksi">âš™ï¸</button>
       </div>
       <p style="font-size:12px; color:var(--text-muted); margin-bottom:12px;">
         Masuk dengan akun Supabase Auth yang sama di setiap perangkat. Push mengunggah seluruh koleksi; Pull mengganti seluruh data lokal.
@@ -563,8 +927,8 @@
           <input type="password" id="supaKeyInput" placeholder="Menggunakan key bawaan" autocomplete="off">
         </div>
         <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
-          <button class="btn-sm" onclick="downloadGeneratedIcon(192)">🎨 Unduh Icon 192px</button>
-          <button class="btn-sm" onclick="downloadGeneratedIcon(512)">🎨 Unduh Icon 512px</button>
+          <button class="btn-sm" onclick="downloadGeneratedIcon(192)">ðŸŽ¨ Unduh Icon 192px</button>
+          <button class="btn-sm" onclick="downloadGeneratedIcon(512)">ðŸŽ¨ Unduh Icon 512px</button>
         </div>
       </div>
 
@@ -572,14 +936,83 @@
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px;">
         <button onclick="closeCloudModal()">Tutup</button>
         <div style="display:flex; gap:6px;">
-          <button class="btn-primary" id="cloudPushBtn" onclick="cloudPushOverwrite()">⬆️ Push</button>
-          <button class="btn-success" id="cloudPullBtn" onclick="cloudPullOverwrite()">⬇️ Pull</button>
+          <button class="btn-primary" id="cloudPushBtn" onclick="cloudPushOverwrite()">â¬†ï¸ Push</button>
+          <button class="btn-success" id="cloudPullBtn" onclick="cloudPullOverwrite()">â¬‡ï¸ Pull</button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- MODAL 3: PENGATURAN TAMPILAN BACA (100% OFFLINE) -->
+  <div class="modal" id="displayModalEl" onclick="if (event.target === this) closeDisplayModal()">
+    <div class="modal-card">
+      <h3 style="margin-bottom:12px; font-size:15.5px;">âš™ï¸ Pengaturan Tampilan Baca</h3>
+
+      <div class="display-section">
+        <div class="display-section-label">Tema Baca</div>
+        <div class="option-grid">
+          <button class="opt-btn" data-theme-opt="dark" onclick="setTheme('dark')"><span class="theme-swatch" style="background:#0f1115;"></span>Gelap</button>
+          <button class="opt-btn" data-theme-opt="amoled" onclick="setTheme('amoled')"><span class="theme-swatch" style="background:#000000;"></span>AMOLED</button>
+          <button class="opt-btn" data-theme-opt="sepia" onclick="setTheme('sepia')"><span class="theme-swatch" style="background:#f4ecd8;"></span>Sepia</button>
+          <button class="opt-btn" data-theme-opt="light" onclick="setTheme('light')"><span class="theme-swatch" style="background:#f6f5f0;"></span>Terang</button>
+        </div>
+      </div>
+
+      <div class="display-section">
+        <div class="display-section-label">Font Baca (Offline)</div>
+        <div class="option-grid">
+          <button class="opt-btn" data-font-opt="sans" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;" onclick="setFontFamily('sans')">Sans Modern</button>
+          <button class="opt-btn" data-font-opt="serif" style="font-family:Georgia, 'Noto Serif', 'Droid Serif', serif;" onclick="setFontFamily('serif')">Serif Buku</button>
+          <button class="opt-btn" data-font-opt="humanist" style="font-family:'Trebuchet MS', 'Noto Sans', Roboto, sans-serif;" onclick="setFontFamily('humanist')">Humanist</button>
+          <button class="opt-btn" data-font-opt="mono" style="font-family:ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;" onclick="setFontFamily('mono')">Monospace</button>
+        </div>
+      </div>
+
+      <div class="display-section">
+        <div class="display-section-label">Jarak Baris</div>
+        <div class="option-grid option-grid-3">
+          <button class="opt-btn center" data-lh-opt="1.5" onclick="setLineHeight(1.5)">Rapat</button>
+          <button class="opt-btn center" data-lh-opt="1.72" onclick="setLineHeight(1.72)">Nyaman</button>
+          <button class="opt-btn center" data-lh-opt="1.95" onclick="setLineHeight(1.95)">Lega</button>
+        </div>
+      </div>
+
+      <div class="display-section">
+        <div class="display-section-label">Lebar Kolom Baca</div>
+        <div class="option-grid option-grid-3">
+          <button class="opt-btn center" data-mw-opt="full" onclick="setMaxWidth('full')">Penuh</button>
+          <button class="opt-btn center" data-mw-opt="760px" onclick="setMaxWidth('760px')">Nyaman</button>
+          <button class="opt-btn center" data-mw-opt="640px" onclick="setMaxWidth('640px')">Buku</button>
+        </div>
+      </div>
+
+      <div class="display-section">
+        <div class="display-section-label">Ukuran Teks</div>
+        <div class="option-grid option-grid-3">
+          <button class="opt-btn center" onclick="changeZoom(-1)" title="Perkecil Teks">ðŸ”-</button>
+          <span class="zoom-badge" id="zoomLabelModal" style="display:flex; align-items:center; justify-content:center;">15px</span>
+          <button class="opt-btn center" onclick="changeZoom(1)" title="Perbesar Teks">ðŸ”+</button>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+        <button class="btn-primary" onclick="closeDisplayModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="reading-focus-bar" id="readingFocusBar">
+    <button class="btn-sm" onclick="openDisplayModal()" title="Pengaturan Tampilan">âš™ï¸</button>
+    <button class="btn-sm btn-primary" onclick="toggleReadingFocus(false)">âœ• Keluar</button>
+  </div>
+
+  <div class="scroll-fab" id="scrollFabEl" aria-label="Navigasi cepat">
+    <button id="btnScrollTop" onclick="scrollWorkspaceTo('top')" title="Ke paling atas" aria-label="Ke paling atas">â¬†</button>
+    <button id="btnScrollBottom" onclick="scrollWorkspaceTo('bottom')" title="Ke paling bawah" aria-label="Ke paling bawah">â¬‡</button>
+  </div>
+
   <div class="toast" id="toastEl">Tersimpan!</div>
+  <div id="printContainerEl" aria-hidden="true"></div>
 
 <script>
 /* =========================================================
@@ -595,10 +1028,28 @@ const STORAGE_KEY = 'AI_COLLECTOR_PRO_V4';
 const CLOUD_CFG_KEY = 'AI_COLLECTOR_SUPA_V5';
 const AUTH_SESSION_KEY = 'AI_COLLECTOR_AUTH_SESSION_V1';
 const STORAGE_BUCKET = 'ai-collector-sync';
+const IDB_NAME = 'AICollectorProDB';
+const IDB_STORE = 'kv';
+
+const FONT_STACKS = {
+  sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+  serif: 'Georgia, "Noto Serif", "Droid Serif", "Times New Roman", serif',
+  humanist: '"Trebuchet MS", "Noto Sans", Roboto, sans-serif',
+  mono: 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace'
+};
+const THEME_COLORS = {
+  dark: '#161920',
+  amoled: '#000000',
+  sepia: '#ebe0c6',
+  light: '#eae7dc'
+};
 
 let state = {
   theme: 'dark',
   fontSize: 15,
+  fontFamily: 'sans',
+  lineHeight: 1.72,
+  maxWidth: 'full',
   activeTopicId: 't_1',
   search: '',
   topics: [
@@ -612,7 +1063,7 @@ let state = {
           time: 'Aktif',
           isOpen: true,
           isEditing: false,
-          content: `### AI Collector Pro Siap Digunakan!\n\n1. **Supabase Auth + Storage:** Masuk dengan akun yang sama di setiap perangkat, lalu gunakan tombol **☁️ Cloud Sync** untuk *Push* atau *Pull* berkas JSON.\n2. **Ikon Aplikasi PWA:** Sudah tertanam otomatis dengan desain *Clipboard + Stabilo AI*.\n\n- ==Stabilo Kuning untuk poin penting==\n- ++Stabilo Hijau untuk kesimpulan valid++\n- !!Stabilo Merah untuk catatan kritis!!`
+          content: `### AI Collector Pro Siap Digunakan!\n\n1. **Supabase Auth + Storage:** Masuk dengan akun yang sama di setiap perangkat, lalu gunakan tombol **â˜ï¸ Cloud Sync** untuk *Push* atau *Pull* berkas JSON.\n2. **Ikon Aplikasi PWA:** Sudah tertanam otomatis dengan desain *Clipboard + Stabilo AI*.\n\n- ==Stabilo Kuning untuk poin penting==\n- ++Stabilo Hijau untuk kesimpulan valid++\n- !!Stabilo Merah untuk catatan kritis!!`
         }
       ]
     }
@@ -622,6 +1073,11 @@ let state = {
 let cloudConfig = { customUrl: '', customKey: '' };
 let authSession = null;
 let cloudBusy = false;
+let savedScrollTop = 0;
+let lastEditedClipId = null;
+let isReadingFocus = false;
+let _saveTimer = null;
+let _pendingSave = false;
 
 function showToast(msg) {
   const t = document.getElementById('toastEl');
@@ -631,34 +1087,134 @@ function showToast(msg) {
   window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2200);
 }
 
-function loadAppData() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.topics) && parsed.topics.length > 0) {
-        state = Object.assign(state, parsed);
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function openAppDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('IndexedDB tidak didukung'));
+    const req = indexedDB.open(IDB_NAME, 1);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(IDB_STORE)) {
+        db.createObjectStore(IDB_STORE);
       }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error || new Error('Gagal membuka IndexedDB'));
+  });
+}
+
+async function idbGet(key) {
+  const db = await openAppDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, 'readonly');
+    const store = tx.objectStore(IDB_STORE);
+    const req = store.get(key);
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbSet(key, value) {
+  const db = await openAppDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(IDB_STORE, 'readwrite');
+    const store = tx.objectStore(IDB_STORE);
+    const req = store.put(value, key);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function loadAppData() {
+  let parsed = null;
+  let storageMode = 'IDB';
+  try {
+    const idbData = await idbGet(STORAGE_KEY);
+    if (idbData && Array.isArray(idbData.topics) && idbData.topics.length > 0) {
+      parsed = idbData;
     }
+  } catch (e) {
+    storageMode = 'Lokal';
+  }
+
+  if (!parsed) {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const lsParsed = JSON.parse(raw);
+        if (lsParsed && Array.isArray(lsParsed.topics) && lsParsed.topics.length > 0) {
+          parsed = lsParsed;
+          if (storageMode === 'IDB') {
+            try { await idbSet(STORAGE_KEY, parsed); } catch (e) { storageMode = 'Lokal'; }
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  if (parsed) {
+    state = Object.assign(state, parsed);
+  }
+
+  try {
     const rawCfg = localStorage.getItem(CLOUD_CFG_KEY);
     if (rawCfg) cloudConfig = Object.assign(cloudConfig, JSON.parse(rawCfg));
   } catch (e) {}
 
-  document.documentElement.setAttribute('data-theme', state.theme || 'dark');
-  applyFontSize(state.fontSize || 15);
+  applyDisplaySettings();
   refreshUI();
   initDynamicPWAIcon();
+  initScrollFab();
+
+  const ind = document.getElementById('saveIndicator');
+  if (ind) {
+    const bytes = new Blob([JSON.stringify(state)]).size;
+    ind.textContent = `âœ“ ${storageMode} â€¢ ${formatBytes(bytes)}`;
+  }
 }
 
-function saveAppData() {
+async function flushSaveAppData() {
+  clearTimeout(_saveTimer);
+  _saveTimer = null;
+  _pendingSave = false;
+  const json = JSON.stringify(state);
+  const bytes = new Blob([json]).size;
+  const ind = document.getElementById('saveIndicator');
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    document.getElementById('saveIndicator').textContent = '✓ ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    await idbSet(STORAGE_KEY, state);
+    if (ind) ind.textContent = `âœ“ IDB â€¢ ${formatBytes(bytes)}`;
   } catch (e) {
-    document.getElementById('saveIndicator').textContent = '⚡ Memori';
+    try {
+      localStorage.setItem(STORAGE_KEY, json);
+      if (ind) ind.textContent = `âœ“ Lokal â€¢ ${formatBytes(bytes)}`;
+    } catch (err) {
+      if (ind) ind.textContent = 'âš¡ Memori';
+    }
   }
-  updateCounters();
 }
+
+function saveAppData(immediate = false) {
+  updateCounters();
+  _pendingSave = true;
+  clearTimeout(_saveTimer);
+  if (immediate) {
+    flushSaveAppData();
+  } else {
+    _saveTimer = setTimeout(flushSaveAppData, 150);
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && _pendingSave) flushSaveAppData();
+});
+window.addEventListener('pagehide', () => {
+  if (_pendingSave) flushSaveAppData();
+});
 
 /* =========================================================
    2. GENERATOR IKON PWA OTOMATIS (CANVAS HD)
@@ -744,11 +1300,11 @@ function downloadGeneratedIcon(size) {
   a.href = dataUrl;
   a.download = `icon-${size}.png`;
   a.click();
-  showToast(`🎨 icon-${size}.png berhasil diunduh!`);
+  showToast(`ðŸŽ¨ icon-${size}.png berhasil diunduh!`);
 }
 
 /* =========================================================
-   3. FITUR ZOOM IN / ZOOM OUT ([ 🔍+ ] [ 15px ] [ 🔍- ])
+   3. FITUR ZOOM IN / ZOOM OUT ([ ðŸ”+ ] [ 15px ] [ ðŸ”- ])
    ========================================================= */
 function changeZoom(delta) {
   let nextSize = (state.fontSize || 15) + delta;
@@ -761,8 +1317,10 @@ function changeZoom(delta) {
 
 function applyFontSize(px) {
   document.documentElement.style.setProperty('--doc-font-size', px + 'px');
-  const lbl = document.getElementById('zoomLabel');
-  if (lbl) lbl.textContent = px + 'px';
+  ['zoomLabel', 'zoomLabelModal'].forEach(id => {
+    const lbl = document.getElementById(id);
+    if (lbl) lbl.textContent = px + 'px';
+  });
 }
 
 /* =========================================================
@@ -773,7 +1331,7 @@ function esc(s) {
 }
 
 function renderMarkdown(md) {
-  if (!md || !md.trim()) return '<p style="color:var(--text-muted)"><i>(Kosong — Klik Edit untuk mengisi)</i></p>';
+  if (!md || !md.trim()) return '<p style="color:var(--text-muted)"><i>(Kosong â€” Klik Edit untuk mengisi)</i></p>';
   let txt = esc(md);
 
   const blocks = [];
@@ -853,12 +1411,11 @@ function updateCounters() {
   let totalW = 0;
   state.topics.forEach(t => t.clips.forEach(c => totalW += countWords(c.content)));
   document.getElementById('globalWordCount').textContent = totalW.toLocaleString('id-ID') + 'w';
-  document.getElementById('btnSidebarToggle').textContent = `☰ Bab (${state.topics.length})`;
 
   const cur = getCurrentTopic();
   if (cur) {
     const topicW = cur.clips.reduce((a, b) => a + countWords(b.content), 0);
-    document.getElementById('topicMetaText').textContent = `${cur.clips.length} bagian • ${topicW.toLocaleString('id-ID')}w`;
+    document.getElementById('topicMetaText').textContent = `${cur.clips.length} bagian â€¢ ${topicW.toLocaleString('id-ID')}w`;
   }
 }
 
@@ -885,6 +1442,7 @@ function renderSidebarList() {
       <span class="topic-badge">${t.clips.length}</span>
     `;
     li.onclick = () => {
+      state.topics.forEach(tp => tp.clips.forEach(cl => { cl.isEditing = false; }));
       state.activeTopicId = t.id;
       toggleSidebar(false);
       refreshUI();
@@ -897,10 +1455,14 @@ function renderMainWorkspace() {
   const topic = getCurrentTopic();
   const box = document.getElementById('clipContainerEl');
   const titleIn = document.getElementById('topicTitleInput');
+  const editingClip = topic ? topic.clips.find(c => c.isEditing) : null;
+
+  document.body.classList.toggle('editing-focus', Boolean(editingClip));
 
   if (!topic) {
     titleIn.value = '';
     box.innerHTML = '<p style="text-align:center; padding:40px; color:var(--text-muted);">Klik <b>+ Bab</b> di sidebar kiri.</p>';
+    updateToggleAllButton();
     return;
   }
 
@@ -908,10 +1470,49 @@ function renderMainWorkspace() {
   box.innerHTML = '';
   const q = (state.search || '').toLowerCase();
 
+  if (editingClip) {
+    const clip = editingClip;
+    const card = document.createElement('div');
+    card.id = 'clip_card_' + clip.id;
+    card.className = 'clip-card is-editing';
+    const wCount = countWords(clip.content);
+
+    const head = document.createElement('div');
+    head.className = 'clip-header';
+    head.innerHTML = `
+      <div class="clip-title-row">
+        <input type="text" class="clip-title-input" value="${esc(clip.title)}"
+          placeholder="Judul bagian..."
+          oninput="updateClipTitle('${clip.id}', this.value)">
+      </div>
+      <div class="clip-tools">
+        <span id="wordCount_${clip.id}" style="font-size:11px; color:var(--text-muted); margin-right:2px;">${wCount}w</span>
+        <button class="btn-sm btn-primary" onclick="toggleEditMode('${clip.id}')">âœ“ Selesai</button>
+      </div>
+    `;
+    card.appendChild(head);
+
+    const body = document.createElement('div');
+    body.className = 'clip-body';
+    body.innerHTML = `
+      <div class="hl-toolbar">
+        <button class="btn-sm btn-hl-y" onclick="wrapHighlight('${clip.id}', '==')">${highlighterIconSVG('#ca8a04')} Kuning</button>
+        <button class="btn-sm btn-hl-g" onclick="wrapHighlight('${clip.id}', '++')">${highlighterIconSVG('#15803d')} Hijau</button>
+        <button class="btn-sm btn-hl-r" onclick="wrapHighlight('${clip.id}', '!!')">${highlighterIconSVG('#dc2626')} Merah</button>
+      </div>
+      <textarea id="editor_${clip.id}" class="editor-area" oninput="updateClipBody('${clip.id}', this.value)">${esc(clip.content)}</textarea>
+    `;
+    card.appendChild(body);
+    box.appendChild(card);
+    updateToggleAllButton();
+    return;
+  }
+
   if (topic.clips.length === 0) {
     box.innerHTML = `<div style="text-align:center; padding:50px 20px; color:var(--text-muted);">
-      Bab ini kosong.<br><br>Klik tombol <b>"📋 + Paste"</b> di kiri atas untuk menempelkan teks AI.
+      Bab ini kosong.<br><br>Klik tombol <b>"ðŸ“‹ + Paste"</b> di kiri atas untuk menempelkan teks AI.
     </div>`;
+    updateToggleAllButton();
     return;
   }
 
@@ -919,6 +1520,7 @@ function renderMainWorkspace() {
     if (q && !clip.title.toLowerCase().includes(q) && !clip.content.toLowerCase().includes(q)) return;
 
     const card = document.createElement('div');
+    card.id = 'clip_card_' + clip.id;
     card.className = 'clip-card';
     const wCount = countWords(clip.content);
 
@@ -927,16 +1529,16 @@ function renderMainWorkspace() {
     head.onclick = () => toggleClip(clip.id);
     head.innerHTML = `
       <div class="clip-title-row">
-        <span class="clip-toggle" aria-label="${clip.isOpen ? 'Lipat bagian' : 'Buka bagian'}">${clip.isOpen ? '▼' : '▶'}</span>
+        <span class="clip-toggle" aria-label="${clip.isOpen ? 'Lipat bagian' : 'Buka bagian'}">${clip.isOpen ? 'â–¼' : 'â–¶'}</span>
         <input type="text" class="clip-title-input" value="${esc(clip.title)}"
           onclick="event.stopPropagation()"
           oninput="updateClipTitle('${clip.id}', this.value)">
       </div>
       <div class="clip-tools" onclick="event.stopPropagation()">
-        <span style="font-size:11px; color:var(--text-muted); margin-right:2px;">${wCount}w</span>
-        <button class="btn-sm" onclick="toggleEditMode('${clip.id}')">${clip.isEditing ? '👁️ Baca' : '✏️ Edit'}</button>
-        <button class="btn-sm" onclick="copySingleClip('${clip.id}')">📄</button>
-        <button class="btn-sm btn-danger" onclick="removeClip('${clip.id}')">✕</button>
+        <span id="wordCount_${clip.id}" style="font-size:11px; color:var(--text-muted); margin-right:2px;">${wCount}w</span>
+        <button class="btn-sm" onclick="toggleEditMode('${clip.id}')">âœï¸ Edit</button>
+        <button class="btn-sm" onclick="copySingleClip('${clip.id}')">ðŸ“„</button>
+        <button class="btn-sm btn-danger" style="margin-left:3px;" title="Hapus Bagian" aria-label="Hapus Bagian" onclick="removeClip('${clip.id}')">ðŸ—‘ï¸</button>
       </div>
     `;
     card.appendChild(head);
@@ -944,32 +1546,25 @@ function renderMainWorkspace() {
     if (clip.isOpen) {
       const body = document.createElement('div');
       body.className = 'clip-body';
-
-      if (clip.isEditing) {
-        body.innerHTML = `
-          <div class="hl-toolbar">
-            <button class="btn-sm btn-hl-y" onclick="wrapHighlight('${clip.id}', '==')">🖍️ Kuning</button>
-            <button class="btn-sm btn-hl-g" onclick="wrapHighlight('${clip.id}', '++')">🖍️ Hijau</button>
-            <button class="btn-sm btn-hl-r" onclick="wrapHighlight('${clip.id}', '!!')">🖍️ Merah</button>
-            <button class="btn-sm btn-primary" style="margin-left:auto;" onclick="toggleEditMode('${clip.id}')">✓ Selesai</button>
-          </div>
-          <textarea id="editor_${clip.id}" class="editor-area" oninput="updateClipBody('${clip.id}', this.value)">${esc(clip.content)}</textarea>
-        `;
-      } else {
-        const view = document.createElement('div');
-        view.className = 'md-view';
-        view.innerHTML = renderMarkdown(clip.content);
-        body.appendChild(view);
-      }
+      const view = document.createElement('div');
+      view.className = 'md-view';
+      view.innerHTML = renderMarkdown(clip.content);
+      body.appendChild(view);
       card.appendChild(body);
     }
     box.appendChild(card);
   });
+
+  updateToggleAllButton();
 }
 
-/* =========================================================
-   6. MANAJEMEN PASTE, STABILO, DAN BAB
-   ========================================================= */
+function highlighterIconSVG(tipColor) {
+  return `<svg class="hl-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M15.5 3.5l5 5-9.5 9.5-5-5 9.5-9.5z" fill="#1e293b" stroke="#0f172a" stroke-width="1.2"/>
+    <path d="M5.5 13.5l5 5-3.8 2.2-3.4-0.6 0.6-3.4 1.6-3.2z" fill="${tipColor}" stroke="#0f172a" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M2.5 21.5h8" stroke="${tipColor}" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>`;
+}
 function toggleSidebar(force) {
   const sb = document.getElementById('sidebarPanel');
   const bd = document.getElementById('sidebarBackdrop');
@@ -984,7 +1579,7 @@ async function triggerSmartPaste() {
       const txt = await navigator.clipboard.readText();
       if (txt && txt.trim()) {
         addClipWithContent(txt, false);
-        showToast('📋 Teks AI ditempel & dibuka!');
+        showToast('ðŸ“‹ Teks AI ditempel & dibuka!');
         return;
       }
     } catch (e) {}
@@ -1004,7 +1599,7 @@ function submitModalPaste() {
   const val = document.getElementById('pasteModalTextarea').value;
   if (val && val.trim()) {
     addClipWithContent(val, false);
-    showToast('✓ Lipatan baru ditambahkan!');
+    showToast('âœ“ Lipatan baru ditambahkan!');
   }
   closePasteModal();
 }
@@ -1017,11 +1612,19 @@ function addClipWithContent(rawText, startInEditMode) {
   const topic = getCurrentTopic();
   if (!topic) return;
 
+  const cBox = document.getElementById('clipContainerEl');
+  if (startInEditMode) {
+    if (typeof toggleReadingFocus === 'function') toggleReadingFocus(false);
+    if (cBox) savedScrollTop = cBox.scrollTop;
+    state.topics.forEach(tp => tp.clips.forEach(cl => { cl.isEditing = false; }));
+  }
+
   const firstLine = (rawText || '').trim().split('\n')[0].replace(/^[#*>-]+\s*/, '').slice(0, 45);
   const title = firstLine || `Bagian #${topic.clips.length + 1}`;
+  const newId = 'c_' + Date.now();
 
   topic.clips.push({
-    id: 'c_' + Date.now(),
+    id: newId,
     title: title,
     time: new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}),
     isOpen: true,
@@ -1031,14 +1634,43 @@ function addClipWithContent(rawText, startInEditMode) {
 
   saveAppData();
   refreshUI();
-  const cBox = document.getElementById('clipContainerEl');
-  setTimeout(() => { cBox.scrollTop = cBox.scrollHeight; }, 50);
+  if (startInEditMode) {
+    setTimeout(() => {
+      const ta = document.getElementById('editor_' + newId);
+      if (ta) ta.focus();
+    }, 50);
+  } else if (cBox) {
+    setTimeout(() => { cBox.scrollTop = cBox.scrollHeight; }, 50);
+  }
 }
 
 function toggleClip(id) {
   const t = getCurrentTopic();
   const c = t.clips.find(x => x.id === id);
   if (c) { c.isOpen = !c.isOpen; saveAppData(); renderMainWorkspace(); }
+}
+
+function areAllClipsOpen(topic) {
+  return Boolean(topic && topic.clips.length > 0 && topic.clips.every(c => c.isOpen));
+}
+
+function updateToggleAllButton() {
+  const btn = document.getElementById('btnToggleAllClips');
+  if (!btn) return;
+  const t = getCurrentTopic();
+  if (areAllClipsOpen(t)) {
+    btn.textContent = 'â–¶ Lipat';
+    btn.title = 'Lipat semua bagian';
+  } else {
+    btn.textContent = 'â–¼ Buka';
+    btn.title = 'Buka semua bagian';
+  }
+}
+
+function toggleAllClips() {
+  const t = getCurrentTopic();
+  if (!t || t.clips.length === 0) return;
+  setAllClipsOpen(!areAllClipsOpen(t));
 }
 
 function setAllClipsOpen(st) {
@@ -1051,8 +1683,34 @@ function setAllClipsOpen(st) {
 
 function toggleEditMode(id) {
   const t = getCurrentTopic();
+  if (!t) return;
   const c = t.clips.find(x => x.id === id);
-  if (c) { c.isOpen = true; c.isEditing = !c.isEditing; saveAppData(); renderMainWorkspace(); }
+  if (!c) return;
+
+  const cBox = document.getElementById('clipContainerEl');
+  if (!c.isEditing) {
+    toggleReadingFocus(false);
+    if (cBox) savedScrollTop = cBox.scrollTop;
+    state.topics.forEach(tp => tp.clips.forEach(cl => { cl.isEditing = false; }));
+    c.isOpen = true;
+    c.isEditing = true;
+    saveAppData();
+    renderMainWorkspace();
+    setTimeout(() => {
+      const ta = document.getElementById('editor_' + id);
+      if (ta) ta.focus();
+    }, 50);
+  } else {
+    c.isEditing = false;
+    lastEditedClipId = id;
+    saveAppData();
+    renderMainWorkspace();
+    setTimeout(() => {
+      if (cBox) cBox.scrollTop = savedScrollTop;
+      const card = document.getElementById('clip_card_' + id);
+      if (card) card.scrollIntoView({ block: 'nearest' });
+    }, 30);
+  }
 }
 
 function updateClipTitle(id, val) {
@@ -1064,7 +1722,12 @@ function updateClipTitle(id, val) {
 function updateClipBody(id, val) {
   const t = getCurrentTopic();
   const c = t.clips.find(x => x.id === id);
-  if (c) { c.content = val; saveAppData(); }
+  if (c) {
+    c.content = val;
+    const wc = document.getElementById('wordCount_' + id);
+    if (wc) wc.textContent = countWords(val) + 'w';
+    saveAppData();
+  }
 }
 
 function wrapHighlight(id, sym) {
@@ -1085,14 +1748,20 @@ function copySingleClip(id) {
   const c = t.clips.find(x => x.id === id);
   if (!c) return;
   if (navigator.clipboard) navigator.clipboard.writeText(c.content);
-  showToast('📄 Disalin ke Clipboard!');
+  showToast('ðŸ“„ Disalin ke Clipboard!');
 }
 
 function removeClip(id) {
   const t = getCurrentTopic();
+  if (!t) return;
+  const c = t.clips.find(x => x.id === id);
+  if (!c) return;
+  const label = (c.title || 'Bagian ini').trim();
+  if (!confirm(`Hapus bagian "${label}"?`)) return;
   t.clips = t.clips.filter(x => x.id !== id);
   saveAppData();
   refreshUI();
+  showToast('ðŸ—‘ï¸ Bagian dihapus');
 }
 
 function addTopic() {
@@ -1111,19 +1780,149 @@ function updateTopicTitle(val) {
 
 function removeCurrentTopic() {
   if (state.topics.length <= 1) { showToast('Minimal harus ada 1 bab!'); return; }
+  const cur = getCurrentTopic();
+  if (!cur) return;
+  if (!confirm(`Hapus bab "${cur.title || 'Tanpa Judul'}" beserta ${cur.clips.length} bagian di dalamnya?`)) return;
   state.topics = state.topics.filter(t => t.id !== state.activeTopicId);
   state.activeTopicId = state.topics[0].id;
-  saveAppData();
+  saveAppData(true);
   refreshUI();
+  showToast('ðŸ—‘ï¸ Bab dihapus');
 }
 
 function onSearchInput(q) { state.search = q; refreshUI(); }
 
-function toggleTheme() {
-  state.theme = state.theme === 'dark' ? 'light' : 'dark';
-  document.documentElement.setAttribute('data-theme', state.theme);
+function applyDisplaySettings() {
+  const theme = THEME_COLORS[state.theme] ? state.theme : 'dark';
+  const fontKey = FONT_STACKS[state.fontFamily] ? state.fontFamily : 'sans';
+  const lineHeight = Number(state.lineHeight) || 1.72;
+  const maxWidth = state.maxWidth && state.maxWidth !== 'full' ? state.maxWidth : '100%';
+
+  document.documentElement.setAttribute('data-theme', theme);
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', THEME_COLORS[theme]);
+
+  document.documentElement.style.setProperty('--doc-font-family', FONT_STACKS[fontKey]);
+  document.documentElement.style.setProperty('--doc-line-height', String(lineHeight));
+  document.documentElement.style.setProperty('--doc-max-width', maxWidth);
+
+  applyFontSize(state.fontSize || 15);
+  renderDisplayModalState();
+}
+
+function renderDisplayModalState() {
+  const theme = THEME_COLORS[state.theme] ? state.theme : 'dark';
+  const fontKey = FONT_STACKS[state.fontFamily] ? state.fontFamily : 'sans';
+  const lh = String(Number(state.lineHeight) || 1.72);
+  const mw = state.maxWidth || 'full';
+
+  document.querySelectorAll('[data-theme-opt]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-theme-opt') === theme);
+  });
+  document.querySelectorAll('[data-font-opt]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-font-opt') === fontKey);
+  });
+  document.querySelectorAll('[data-lh-opt]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-lh-opt') === lh);
+  });
+  document.querySelectorAll('[data-mw-opt]').forEach(btn => {
+    btn.classList.toggle('active', btn.getAttribute('data-mw-opt') === mw);
+  });
+}
+
+function openDisplayModal() {
+  renderDisplayModalState();
+  const modal = document.getElementById('displayModalEl');
+  if (modal) modal.style.display = 'flex';
+}
+
+function closeDisplayModal() {
+  const modal = document.getElementById('displayModalEl');
+  if (modal) modal.style.display = 'none';
+}
+
+function setTheme(theme) {
+  if (!THEME_COLORS[theme]) return;
+  state.theme = theme;
+  applyDisplaySettings();
   saveAppData();
 }
+
+function setFontFamily(key) {
+  if (!FONT_STACKS[key]) return;
+  state.fontFamily = key;
+  applyDisplaySettings();
+  saveAppData();
+}
+
+function setLineHeight(val) {
+  state.lineHeight = Number(val) || 1.72;
+  applyDisplaySettings();
+  saveAppData();
+}
+
+function setMaxWidth(val) {
+  state.maxWidth = val || 'full';
+  applyDisplaySettings();
+  saveAppData();
+}
+
+function toggleReadingFocus(force) {
+  const next = typeof force === 'boolean' ? force : !isReadingFocus;
+  if (next) {
+    state.topics.forEach(tp => tp.clips.forEach(cl => { cl.isEditing = false; }));
+    toggleSidebar(false);
+    renderMainWorkspace();
+  }
+  isReadingFocus = next;
+  document.body.classList.toggle('reading-focus', isReadingFocus);
+}
+
+let _scrollFabTimer = null;
+function initScrollFab() {
+  const box = document.getElementById('clipContainerEl');
+  const fab = document.getElementById('scrollFabEl');
+  const btnTop = document.getElementById('btnScrollTop');
+  const btnBot = document.getElementById('btnScrollBottom');
+  if (!box || !fab || box._scrollFabBound) return;
+  box._scrollFabBound = true;
+
+  box.addEventListener('scroll', () => {
+    const maxScroll = box.scrollHeight - box.clientHeight;
+    if (maxScroll <= 160 || document.body.classList.contains('editing-focus')) {
+      fab.classList.remove('visible');
+      return;
+    }
+    fab.classList.add('visible');
+    if (btnTop) btnTop.disabled = box.scrollTop < 40;
+    if (btnBot) btnBot.disabled = box.scrollTop > maxScroll - 40;
+    clearTimeout(_scrollFabTimer);
+    _scrollFabTimer = setTimeout(() => {
+      fab.classList.remove('visible');
+    }, 2200);
+  }, { passive: true });
+}
+
+function scrollWorkspaceTo(dir) {
+  const box = document.getElementById('clipContainerEl');
+  if (!box) return;
+  box.scrollTo({
+    top: dir === 'top' ? 0 : box.scrollHeight,
+    behavior: 'smooth'
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  const displayModal = document.getElementById('displayModalEl');
+  if (displayModal && displayModal.style.display === 'flex') {
+    closeDisplayModal();
+    return;
+  }
+  if (isReadingFocus) {
+    toggleReadingFocus(false);
+  }
+});
 
 /* =========================================================
    7. SUPABASE AUTH + PRIVATE STORAGE JSON SYNC
@@ -1358,7 +2157,7 @@ async function cloudPushOverwrite() {
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(data.message || data.error || `HTTP ${res.status}`);
     setCloudStatus(`Push berhasil. Seluruh koleksi tersimpan di Storage (${new Date().toLocaleString('id-ID')}).`);
-    showToast('☁️ Push berhasil!');
+    showToast('â˜ï¸ Push berhasil!');
   } catch (err) {
     setCloudStatus('Push gagal: ' + normalizeStorageError(err), true);
   } finally { setCloudBusy(false); renderCloudAuthState(); }
@@ -1404,13 +2203,18 @@ PULL AKAN MENIMPA SELURUH DATA LOKAL perangkat ini. Pastikan data lokal sudah di
       return;
     }
     // Replace state only after download, parse, validation, and explicit confirmation succeed.
-    state = incoming;
-    document.documentElement.setAttribute('data-theme', state.theme || 'dark');
-    applyFontSize(state.fontSize || 15);
-    saveAppData();
+    state = Object.assign({
+      theme: 'dark',
+      fontSize: 15,
+      fontFamily: 'sans',
+      lineHeight: 1.72,
+      maxWidth: 'full'
+    }, incoming);
+    applyDisplaySettings();
+    saveAppData(true);
     refreshUI();
     setCloudStatus(`Pull berhasil: ${state.topics.length} bab dan ${clipCount} bagian dimuat.`);
-    showToast('☁️ Pull berhasil!');
+    showToast('â˜ï¸ Pull berhasil!');
   } catch (err) {
     setCloudStatus('Pull gagal: ' + normalizeStorageError(err), true);
   } finally { setCloudBusy(false); renderCloudAuthState(); }
@@ -1440,7 +2244,7 @@ function triggerUniversalDownload(filename, content, mimeType) {
 
 function saveBackupJSON() {
   triggerUniversalDownload('Koleksi-AI.json', JSON.stringify(state, null, 2), 'application/json');
-  showToast('💾 File .json diunduh!');
+  showToast('ðŸ’¾ File .json diunduh!');
 }
 
 function exportActiveMarkdown() {
@@ -1449,8 +2253,44 @@ function exportActiveMarkdown() {
   let md = `# ${t.title}\n\n`;
   t.clips.forEach((c, i) => { md += `## ${i + 1}. ${c.title}\n\n${c.content}\n\n---\n\n`; });
   triggerUniversalDownload(`${t.title.replace(/[^a-zA-Z0-9_-]/g, '_')}.md`, md, 'text/markdown');
-  showToast('📥 File .MD diunduh!');
+  showToast('ðŸ“¥ File .MD diunduh!');
 }
+
+function exportActivePDF() {
+  const t = getCurrentTopic();
+  if (!t || t.clips.length === 0) {
+    showToast('Bab ini masih kosong!');
+    return;
+  }
+  const container = document.getElementById('printContainerEl');
+  if (!container) return;
+
+  const totalW = t.clips.reduce((sum, c) => sum + countWords(c.content), 0);
+  const printedAt = new Date().toLocaleString('id-ID');
+  const sections = t.clips.map((c, i) => `
+    <section class="print-clip-section">
+      <h2 class="print-clip-title">${i + 1}. ${esc(c.title || `Bagian #${i + 1}`)}</h2>
+      <div class="md-view">${renderMarkdown(c.content)}</div>
+    </section>
+  `).join('');
+
+  container.innerHTML = `
+    <header class="print-doc-header">
+      <h1>${esc(t.title || 'Tanpa Judul')}</h1>
+      <div class="print-doc-meta">${t.clips.length} bagian &bull; ${totalW.toLocaleString('id-ID')} kata &bull; Dicetak ${esc(printedAt)}</div>
+    </header>
+    ${sections}
+  `;
+
+  document.title = t.title ? `${t.title} - AI Collector Pro` : 'AI Collector Pro';
+  window.print();
+}
+
+window.addEventListener('afterprint', () => {
+  document.title = 'AI Collector Pro';
+  const container = document.getElementById('printContainerEl');
+  if (container) container.innerHTML = '';
+});
 
 function handleFileLoad(e) {
   const file = e.target.files[0];
@@ -1462,16 +2302,22 @@ function handleFileLoad(e) {
       try {
         const parsed = JSON.parse(res);
         if (parsed && parsed.topics) {
-          state = parsed;
-          applyFontSize(state.fontSize || 15);
-          saveAppData();
+          state = Object.assign({
+            theme: 'dark',
+            fontSize: 15,
+            fontFamily: 'sans',
+            lineHeight: 1.72,
+            maxWidth: 'full'
+          }, parsed);
+          applyDisplaySettings();
+          saveAppData(true);
           refreshUI();
-          showToast('📂 File .json berhasil dimuat!');
+          showToast('ðŸ“‚ File .json berhasil dimuat!');
         }
       } catch (err) { showToast('Format JSON tidak valid!'); }
     } else {
       addClipWithContent(res, false);
-      showToast('📂 Teks masuk ke lipatan baru!');
+      showToast('ðŸ“‚ Teks masuk ke lipatan baru!');
     }
     e.target.value = '';
   };

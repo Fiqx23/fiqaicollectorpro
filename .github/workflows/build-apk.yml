@@ -70,32 +70,79 @@ jobs:
           }
           EOF
 
-          # Install Capacitor plugins and esbuild before bundling the native bridge.
+          # Install all dependencies before bundling the native bridge.
           npm install
 
           mkdir -p www assets
           cp index.html manifest.json sw.js icon-192.png icon-512.png www/
           npx esbuild native-bridge.js --bundle --format=iife --platform=browser --outfile=www/native-bridge.js
+
+          # Modify ONLY the Android staging copy. The repository index.html used
+          # by GitHub Pages remains untouched.
           python3 - <<'PY'
           from pathlib import Path
-          p = Path("www/index.html")
-          html = p.read_text(encoding="utf-8")
-          tag = '<script src="./native-bridge.js"></script>'
-          if tag not in html:
-              html = html.replace("</body>", f"  {tag}\n</body>")
-          p.write_text(html, encoding="utf-8")
+          import re
+
+          path = Path("www/index.html")
+          html = path.read_text(encoding="utf-8")
+
+          if html.count("</head>") != 1 or html.count("</body>") != 1:
+              raise SystemExit("HTML structure check failed: expected exactly one </head> and </body>.")
+
+          bridge_tag = '<script src="./native-bridge.js"></script>'
+          if bridge_tag in html:
+              raise SystemExit("Native bridge tag already exists; refusing to inject it twice.")
+
+          # Load the bridge before the app's inline script so native functions
+          # are available before any application initialization runs.
+          html = html.replace("</head>", f"  {bridge_tag}\\n</head>", 1)
+
+          # Capacitor serves the app from https://localhost. Do not register the
+          # website PWA service worker in the native WebView, where it can keep
+          # stale app-shell files and mask newly packaged assets. GitHub Pages
+          # keeps its original service-worker behavior because only www/ changes.
+          sw_condition = "if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {"
+          if sw_condition not in html:
+              raise SystemExit("Expected PWA service-worker registration block was not found.")
+          html = html.replace(
+              sw_condition,
+              "if (!window.NativeExportBridge && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {",
+              1
+          )
+
+          # Fail the build if script tags are unbalanced or the bridge is absent.
+          if len(re.findall(r"<script\\b", html, re.I)) != len(re.findall(r"</script\\s*>", html, re.I)):
+              raise SystemExit("HTML script-tag balance check failed.")
+          if html.count(bridge_tag) != 1:
+              raise SystemExit("Native bridge injection check failed.")
+
+          path.write_text(html, encoding="utf-8")
+          print("Android HTML staging checks passed.")
+          PY
+
+          # Parse-check the app's inline JavaScript before Gradle packaging.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          import subprocess
+
+          html = Path("www/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)</script\\s*>", html, re.I)
+          if len(scripts) != 1:
+              raise SystemExit(f"Expected one inline app script, found {len(scripts)}.")
+          js_path = Path("/tmp/ai-collector-pro-inline.js")
+          js_path.write_text(scripts[0], encoding="utf-8")
+          subprocess.run(["node", "--check", str(js_path)], check=True)
+          print("Inline application JavaScript syntax check passed.")
           PY
 
           # Capacitor Assets requires a 1024x1024 source logo.
-          # Upscale the existing repository icon; no new artwork is introduced.
           sudo apt-get update
           sudo apt-get install -y imagemagick
-          convert icon-512.png -resize 1024x1024\! assets/logo.png
+          convert icon-512.png -resize 1024x1024\\! assets/logo.png
 
           npx cap add android
           npx cap sync android
-
-          # Generate Android launcher/adaptive icons from the existing app icon.
           npx @capacitor/assets generate --android --iconBackgroundColor '#0f172a' --splashBackgroundColor '#0f172a'
 
       - name: Build debug APK

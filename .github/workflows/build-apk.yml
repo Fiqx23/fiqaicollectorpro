@@ -95,7 +95,7 @@ jobs:
 
           # Load the bridge before the app's inline script so native functions
           # are available before any application initialization runs.
-          html = html.replace("</head>", f"  {bridge_tag}\\n</head>", 1)
+          html = html.replace("</head>", f"  {bridge_tag}\n</head>", 1)
 
           # Capacitor serves the app from https://localhost. Do not register the
           # website PWA service worker in the native WebView, where it can keep

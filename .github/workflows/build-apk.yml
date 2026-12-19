@@ -72,7 +72,16 @@ jobs:
 
           mkdir -p www assets
           cp index.html manifest.json sw.js icon-192.png icon-512.png www/
-          npx esbuild native-bridge.js --bundle --format=esm --platform=browser --outfile=www/native-bridge.js
+          npx esbuild native-bridge.js --bundle --format=iife --platform=browser --outfile=www/native-bridge.js
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("www/index.html")
+          html = p.read_text(encoding="utf-8")
+          tag = '<script src="./native-bridge.js"></script>'
+          if tag not in html:
+              html = html.replace("</body>", f"  {tag}\\n</body>")
+          p.write_text(html, encoding="utf-8")
+          PY
 
           # Capacitor Assets requires a 1024x1024 source logo.
           # Upscale the existing repository icon; no new artwork is introduced.

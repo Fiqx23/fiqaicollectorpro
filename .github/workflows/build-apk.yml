@@ -70,6 +70,9 @@ jobs:
           }
           EOF
 
+          # Install Capacitor plugins and esbuild before bundling the native bridge.
+          npm install
+
           mkdir -p www assets
           cp index.html manifest.json sw.js icon-192.png icon-512.png www/
           npx esbuild native-bridge.js --bundle --format=iife --platform=browser --outfile=www/native-bridge.js
@@ -89,7 +92,6 @@ jobs:
           sudo apt-get install -y imagemagick
           convert icon-512.png -resize 1024x1024\! assets/logo.png
 
-          npm install
           npx cap add android
           npx cap sync android
 

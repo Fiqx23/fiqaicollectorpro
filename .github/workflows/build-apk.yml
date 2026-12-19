@@ -50,7 +50,8 @@ jobs:
               "@capacitor/core": "^6.2.1"
             },
             "devDependencies": {
-              "@capacitor/cli": "^6.2.1"
+              "@capacitor/cli": "^6.2.1",
+              "@capacitor/assets": "4.0.0"
             }
           }
           EOF
@@ -64,11 +65,21 @@ jobs:
           }
           EOF
 
-          mkdir -p www
+          mkdir -p www assets
           cp index.html manifest.json sw.js icon-192.png icon-512.png www/
+
+          # Capacitor Assets requires a 1024x1024 source logo.
+          # Upscale the existing repository icon; no new artwork is introduced.
+          sudo apt-get update
+          sudo apt-get install -y imagemagick
+          convert icon-512.png -resize 1024x1024\! assets/logo.png
+
           npm install
           npx cap add android
           npx cap sync android
+
+          # Generate Android launcher/adaptive icons from the existing app icon.
+          npx @capacitor/assets generate --android --iconBackgroundColor '#0f172a' --splashBackgroundColor '#0f172a'
 
       - name: Build debug APK
         run: |

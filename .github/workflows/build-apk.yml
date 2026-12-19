@@ -87,7 +87,7 @@ jobs:
           path = Path("www/index.html")
           html = path.read_text(encoding="utf-8")
 
-          if html.count("</head>") != 1 or not re.search(r"</html>\\s*$", html, re.I):
+          if html.count("</head>") != 1 or not re.search(r"</html>\s*$", html, re.I):
               raise SystemExit("HTML structure check failed: expected one </head> and a final </html>.")
 
           bridge_tag = '<script src="./native-bridge.js"></script>'

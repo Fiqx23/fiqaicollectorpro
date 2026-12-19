@@ -3,7 +3,7 @@ import { Share } from '@capacitor/share';
 import { Printer } from '@bcyesil/capacitor-plugin-printer';
 
 function toBase64(value) {
-  const bytes = new TextEncoder().encode(value);
+  const bytes = new TextEncoder().encode(String(value ?? ''));
   let binary = '';
   const chunkSize = 0x8000;
   for (let i = 0; i < bytes.length; i += chunkSize) {
@@ -12,26 +12,33 @@ function toBase64(value) {
   return btoa(binary);
 }
 
-export async function shareTextFile(filename, content, mimeType) {
-  const safeName = String(filename || 'export.txt').replace(/[\\/:*?"<>|]+/g, '_');
+function safeFilename(filename, fallback) {
+  return String(filename || fallback).replace(/[\\/:*?"<>|]+/g, '_').slice(0, 120) || fallback;
+}
+
+async function shareTextFile(filename, content, mimeType) {
+  const name = safeFilename(filename, 'export.txt');
   const result = await Filesystem.writeFile({
-    path: safeName,
+    path: name,
     data: toBase64(content),
     directory: Directory.Cache,
     recursive: true
   });
 
   await Share.share({
-    title: safeName,
-    text: 'File diekspor dari AI Collector Pro',
+    title: name,
+    text: 'File diekspor dari AI Collector Pro. Pilih aplikasi atau lokasi untuk menyimpan file.',
     url: result.uri,
     dialogTitle: 'Simpan atau bagikan file'
   });
+  return true;
 }
 
-export async function printHtmlDocument(filename, html) {
-  await Printer.print({
-    name: String(filename || 'Dokumen AI Collector Pro').replace(/\.pdf$/i, ''),
-    content: html
-  });
+async function printHtmlDocument(filename, html) {
+  const name = safeFilename(filename, 'Dokumen_AI_Collector_Pro').replace(/\\.pdf$/i, '');
+  await Printer.print({ name, content: html });
+  return true;
 }
+
+// Expose only the two native actions needed by the HTML application.
+window.NativeExportBridge = { shareTextFile, printHtmlDocument };

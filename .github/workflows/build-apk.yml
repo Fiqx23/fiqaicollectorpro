@@ -111,7 +111,7 @@ jobs:
           )
 
           # Fail the build if script tags are unbalanced or the bridge is absent.
-          if len(re.findall(r"<script\\b", html, re.I)) != len(re.findall(r"</script\\s*>", html, re.I)):
+          if len(re.findall(r"<script\b", html, re.I)) != len(re.findall(r"</script\s*>", html, re.I)):
               raise SystemExit("HTML script-tag balance check failed.")
           if html.count(bridge_tag) != 1:
               raise SystemExit("Native bridge injection check failed.")
@@ -127,7 +127,7 @@ jobs:
           import subprocess
 
           html = Path("www/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script\\b(?![^>]*\\bsrc=)[^>]*>([\\s\\S]*?)</script\\s*>", html, re.I)
+          scripts = re.findall(r"<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)</script\s*>", html, re.I)
           if len(scripts) != 1:
               raise SystemExit(f"Expected one inline app script, found {len(scripts)}.")
           js_path = Path("/tmp/ai-collector-pro-inline.js")
@@ -139,7 +139,7 @@ jobs:
           # Capacitor Assets requires a 1024x1024 source logo.
           sudo apt-get update
           sudo apt-get install -y imagemagick
-          convert icon-512.png -resize 1024x1024\\! assets/logo.png
+          convert icon-512.png -resize 1024x1024\! assets/logo.png
 
           npx cap add android
           npx cap sync android

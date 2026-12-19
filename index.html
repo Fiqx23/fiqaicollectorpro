@@ -3287,28 +3287,37 @@ PULL AKAN MENIMPA SELURUH DATA LOKAL perangkat ini. Pastikan data lokal sudah di
 /* =========================================================
    8. EXPORT / IMPORT & PWA INSTALLER
    ========================================================= */
-function triggerUniversalDownload(filename, content, mimeType) {
+async function triggerUniversalDownload(filename, content, mimeType) {
+  // APK Android: gunakan penyimpanan native dan Android Sharesheet.
+  if (window.NativeExportBridge && typeof window.NativeExportBridge.shareTextFile === 'function') {
+    await window.NativeExportBridge.shareTextFile(filename, content, mimeType);
+    return true;
+  }
+
+  // Web/PWA: pertahankan mekanisme unduhan browser.
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
   try {
-    const blob = new Blob([content], { type: mimeType });
-    const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = filename;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
+  } finally {
     setTimeout(() => URL.revokeObjectURL(url), 1500);
-  } catch (err) {
-    const a = document.createElement('a');
-    a.href = 'data:' + mimeType + ';charset=utf-8,' + encodeURIComponent(content);
-    a.download = filename;
-    a.click();
   }
+  return true;
 }
 
-function saveBackupJSON() {
-  triggerUniversalDownload('Koleksi-AI.json', JSON.stringify(state, null, 2), 'application/json');
-  showToast('File .json diunduh!');
+async function saveBackupJSON() {
+  try {
+    await triggerUniversalDownload('Koleksi-AI.json', JSON.stringify(state, null, 2), 'application/json');
+    showToast(window.NativeExportBridge ? 'Menu simpan/berbagi JSON dibuka.' : 'File .json diunduh!');
+  } catch (err) {
+    console.error('Ekspor JSON gagal:', err);
+    showToast('Ekspor JSON gagal: ' + (err.message || 'Terjadi kesalahan'));
+  }
 }
 
 function sanitizeExportFilename(name, fallback = 'Catatan_AI') {
@@ -3348,7 +3357,7 @@ function runSingleClipExport(mode) {
   else if (mode === 'copy') copySingleClip(clipId);
 }
 
-function exportMarkdown(clipId = null) {
+async function exportMarkdown(clipId = null) {
   const t = getCurrentTopic();
   if (!t) return;
 
@@ -3357,22 +3366,32 @@ function exportMarkdown(clipId = null) {
     if (!c) return;
     const title = c.title || 'Bagian_Catatan';
     const md = `# ${title}\n\n${c.content || ''}\n`;
-    triggerUniversalDownload(`${sanitizeExportFilename(title, 'Bagian_AI')}.md`, md, 'text/markdown');
-    showToast('File .MD bagian ini diunduh!');
+    try {
+      await triggerUniversalDownload(`${sanitizeExportFilename(title, 'Bagian_AI')}.md`, md, 'text/markdown');
+      showToast(window.NativeExportBridge ? 'Menu simpan/berbagi Markdown dibuka.' : 'File .MD bagian ini diunduh!');
+    } catch (err) {
+      console.error('Ekspor Markdown gagal:', err);
+      showToast('Ekspor .MD gagal: ' + (err.message || 'Terjadi kesalahan'));
+    }
     return;
   }
 
   let md = `# ${t.title}\n\n`;
   t.clips.forEach((c, i) => { md += `## ${i + 1}. ${c.title}\n\n${c.content}\n\n---\n\n`; });
-  triggerUniversalDownload(`${sanitizeExportFilename(t.title, 'Bab_AI')}.md`, md, 'text/markdown');
-  showToast('File .MD seluruh bab diunduh!');
+  try {
+    await triggerUniversalDownload(`${sanitizeExportFilename(t.title, 'Bab_AI')}.md`, md, 'text/markdown');
+    showToast(window.NativeExportBridge ? 'Menu simpan/berbagi Markdown dibuka.' : 'File .MD seluruh bab diunduh!');
+  } catch (err) {
+    console.error('Ekspor Markdown gagal:', err);
+    showToast('Ekspor .MD gagal: ' + (err.message || 'Terjadi kesalahan'));
+  }
 }
 
 function exportActiveMarkdown() {
   exportMarkdown(null);
 }
 
-function exportPDF(clipId = null) {
+async function exportPDF(clipId = null) {
   const t = getCurrentTopic();
   if (!t || t.clips.length === 0) {
     showToast('Bab ini masih kosong!');
@@ -3398,7 +3417,23 @@ function exportPDF(clipId = null) {
       </section>
     `;
     document.title = `${clipTitle} - AI Collector Pro`;
-    window.print();
+    try {
+      if (window.NativeExportBridge && typeof window.NativeExportBridge.printHtmlDocument === 'function') {
+        const styles = Array.from(document.querySelectorAll('style')).map(el => el.textContent).join('\\n');
+        const nativeHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${styles}
+          @page { margin: 14mm 12mm; }
+          html, body { display:block!important; height:auto!important; overflow:visible!important; background:#fff!important; color:#111827!important; font-family:Arial,sans-serif; }
+          #printContainerEl { display:block!important; width:100%; color:#111827!important; }
+        </style></head><body><main id="printContainerEl">${container.innerHTML}</main></body></html>`;
+        await window.NativeExportBridge.printHtmlDocument(`${sanitizeExportFilename(clipTitle, 'Bagian_AI')}.pdf`, nativeHtml);
+        showToast('Dialog cetak Android dibuka. Pilih Simpan sebagai PDF.');
+      } else {
+        window.print();
+      }
+    } catch (err) {
+      console.error('Ekspor PDF gagal:', err);
+      showToast('Ekspor PDF gagal: ' + (err.message || 'Terjadi kesalahan'));
+    }
     return;
   }
 
@@ -3419,7 +3454,23 @@ function exportPDF(clipId = null) {
   `;
 
   document.title = t.title ? `${t.title} - AI Collector Pro` : 'AI Collector Pro';
-  window.print();
+  try {
+    if (window.NativeExportBridge && typeof window.NativeExportBridge.printHtmlDocument === 'function') {
+      const styles = Array.from(document.querySelectorAll('style')).map(el => el.textContent).join('\\n');
+      const nativeHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${styles}
+        @page { margin: 14mm 12mm; }
+        html, body { display:block!important; height:auto!important; overflow:visible!important; background:#fff!important; color:#111827!important; font-family:Arial,sans-serif; }
+        #printContainerEl { display:block!important; width:100%; color:#111827!important; }
+      </style></head><body><main id="printContainerEl">${container.innerHTML}</main></body></html>`;
+      await window.NativeExportBridge.printHtmlDocument(`${sanitizeExportFilename(t.title, 'Bab_AI')}.pdf`, nativeHtml);
+      showToast('Dialog cetak Android dibuka. Pilih Simpan sebagai PDF.');
+    } else {
+      window.print();
+    }
+  } catch (err) {
+    console.error('Ekspor PDF gagal:', err);
+    showToast('Ekspor PDF gagal: ' + (err.message || 'Terjadi kesalahan'));
+  }
 }
 
 function exportActivePDF() {

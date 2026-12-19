@@ -3287,8 +3287,25 @@ PULL AKAN MENIMPA SELURUH DATA LOKAL perangkat ini. Pastikan data lokal sudah di
 /* =========================================================
    8. EXPORT / IMPORT & PWA INSTALLER
    ========================================================= */
-function triggerUniversalDownload(filename, content, mimeType) {
+async function getNativeExportBridge() {
+  const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+  if (!isNative) return null;
   try {
+    return await import('./native-bridge.js');
+  } catch (err) {
+    console.error('Native export bridge gagal dimuat:', err);
+    throw new Error('Komponen ekspor Android tidak tersedia. Buat ulang APK dari workflow terbaru.');
+  }
+}
+
+async function triggerUniversalDownload(filename, content, mimeType) {
+  try {
+    const nativeBridge = await getNativeExportBridge();
+    if (nativeBridge) {
+      await nativeBridge.shareTextFile(filename, content, mimeType);
+      return true;
+    }
+
     const blob = new Blob([content], { type: mimeType });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -3298,17 +3315,17 @@ function triggerUniversalDownload(filename, content, mimeType) {
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1500);
+    return true;
   } catch (err) {
-    const a = document.createElement('a');
-    a.href = 'data:' + mimeType + ';charset=utf-8,' + encodeURIComponent(content);
-    a.download = filename;
-    a.click();
+    console.error('Ekspor file gagal:', err);
+    showToast('Ekspor gagal: ' + (err.message || 'Kesalahan tidak diketahui'));
+    return false;
   }
 }
 
-function saveBackupJSON() {
-  triggerUniversalDownload('Koleksi-AI.json', JSON.stringify(state, null, 2), 'application/json');
-  showToast('File .json diunduh!');
+async function saveBackupJSON() {
+  const ok = await triggerUniversalDownload('Koleksi-AI.json', JSON.stringify(state, null, 2), 'application/json');
+  if (ok) showToast('File .json siap disimpan atau dibagikan!');
 }
 
 function sanitizeExportFilename(name, fallback = 'Catatan_AI') {
@@ -3348,7 +3365,7 @@ function runSingleClipExport(mode) {
   else if (mode === 'copy') copySingleClip(clipId);
 }
 
-function exportMarkdown(clipId = null) {
+async function exportMarkdown(clipId = null) {
   const t = getCurrentTopic();
   if (!t) return;
 
@@ -3357,22 +3374,34 @@ function exportMarkdown(clipId = null) {
     if (!c) return;
     const title = c.title || 'Bagian_Catatan';
     const md = `# ${title}\n\n${c.content || ''}\n`;
-    triggerUniversalDownload(`${sanitizeExportFilename(title, 'Bagian_AI')}.md`, md, 'text/markdown');
-    showToast('File .MD bagian ini diunduh!');
+    const ok = await triggerUniversalDownload(`${sanitizeExportFilename(title, 'Bagian_AI')}.md`, md, 'text/markdown');
+    if (ok) showToast('File .MD siap disimpan atau dibagikan!');
     return;
   }
 
   let md = `# ${t.title}\n\n`;
   t.clips.forEach((c, i) => { md += `## ${i + 1}. ${c.title}\n\n${c.content}\n\n---\n\n`; });
-  triggerUniversalDownload(`${sanitizeExportFilename(t.title, 'Bab_AI')}.md`, md, 'text/markdown');
-  showToast('File .MD seluruh bab diunduh!');
+  const ok = await triggerUniversalDownload(`${sanitizeExportFilename(t.title, 'Bab_AI')}.md`, md, 'text/markdown');
+  if (ok) showToast('File .MD siap disimpan atau dibagikan!');
 }
 
 function exportActiveMarkdown() {
   exportMarkdown(null);
 }
 
-function exportPDF(clipId = null) {
+async async function dispatchExportPrint(title) {
+  const nativeBridge = await getNativeExportBridge();
+  if (nativeBridge) {
+    const styles = Array.from(document.querySelectorAll('style')).map(el => el.textContent || '').join('\n');
+    const printHtml = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${styles}\n@page{size:A4;margin:16mm}html,body{background:#fff!important;color:#111!important}body{margin:0!important;padding:0!important}.md-view{color:#111!important}</style></head><body><main id="printContainerEl">${document.getElementById('printContainerEl').innerHTML}</main></body></html>`;
+    await nativeBridge.printHtmlDocument(`${sanitizeExportFilename(title, 'Dokumen_AI')}.pdf`, printHtml);
+    showToast('Dialog cetak Android dibuka. Pilih Simpan sebagai PDF.');
+    return;
+  }
+  window.print();
+}
+
+async function exportPDF(clipId = null) {
   const t = getCurrentTopic();
   if (!t || t.clips.length === 0) {
     showToast('Bab ini masih kosong!');
@@ -3398,7 +3427,7 @@ function exportPDF(clipId = null) {
       </section>
     `;
     document.title = `${clipTitle} - AI Collector Pro`;
-    window.print();
+    await dispatchExportPrint(clipTitle);
     return;
   }
 
@@ -3419,7 +3448,7 @@ function exportPDF(clipId = null) {
   `;
 
   document.title = t.title ? `${t.title} - AI Collector Pro` : 'AI Collector Pro';
-  window.print();
+  await dispatchExportPrint(t.title || 'AI Collector Pro');
 }
 
 function exportActivePDF() {

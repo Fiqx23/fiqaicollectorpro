@@ -1,4 +1,4 @@
-import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { Printer } from '@bcyesil/capacitor-plugin-printer';
 
@@ -21,6 +21,7 @@ async function shareTextFile(filename, content, mimeType) {
   const result = await Filesystem.writeFile({
     path: name,
     data: toBase64(content),
+    encoding: Encoding.BASE64,
     directory: Directory.Cache,
     recursive: true
   });

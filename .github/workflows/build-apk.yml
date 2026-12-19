@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - "index.html"
+      - "native-bridge.js"
       - "manifest.json"
       - "sw.js"
       - "icon-192.png"
@@ -47,11 +48,15 @@ jobs:
             "description": "Android wrapper for AI Collector Pro HTML app",
             "dependencies": {
               "@capacitor/android": "^6.2.1",
-              "@capacitor/core": "^6.2.1"
+              "@capacitor/core": "^6.2.1",
+              "@capacitor/filesystem": "^6.0.3",
+              "@capacitor/share": "^6.0.3",
+              "@bcyesil/capacitor-plugin-printer": "0.0.5"
             },
             "devDependencies": {
               "@capacitor/cli": "^6.2.1",
-              "@capacitor/assets": "4.0.0"
+              "@capacitor/assets": "4.0.0",
+              "esbuild": "^0.24.0"
             }
           }
           EOF
@@ -67,6 +72,7 @@ jobs:
 
           mkdir -p www assets
           cp index.html manifest.json sw.js icon-192.png icon-512.png www/
+          npx esbuild native-bridge.js --bundle --format=esm --platform=browser --outfile=www/native-bridge.js
 
           # Capacitor Assets requires a 1024x1024 source logo.
           # Upscale the existing repository icon; no new artwork is introduced.

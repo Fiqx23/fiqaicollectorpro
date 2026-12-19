@@ -87,17 +87,17 @@ jobs:
           path = Path("www/index.html")
           html = path.read_text(encoding="utf-8")
 
-          if html.count("</head>") != 1 or not re.search(r"</html>\s*$", html, re.I):
-              raise SystemExit("HTML structure check failed: expected one </head> and a final </html>.")
+          head_anchor = '<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover>'
+          if html.count(head_anchor) != 1:
+              raise SystemExit("HTML structure check failed: expected one unique viewport meta anchor.")
 
           bridge_tag = '<script src="./native-bridge.js"></script>'
           if bridge_tag in html:
               raise SystemExit("Native bridge tag already exists; refusing to inject it twice.")
 
-          # Load the bridge before the app's inline script so native functions
-          # are available before any application initialization runs.
-          html = html.replace("</head>", f"  {bridge_tag}\n</head>", 1)
-
+          # Insert after the unique viewport meta tag in the real document head.
+          # Do not search for closing head/body tags; those also occur in PDF template literals.
+          html = html.replace(head_anchor, head_anchor + "\\n  " + bridge_tag, 1)
           # Capacitor serves the app from https://localhost. Do not register the
           # website PWA service worker in the native WebView, where it can keep
           # stale app-shell files and mask newly packaged assets. GitHub Pages

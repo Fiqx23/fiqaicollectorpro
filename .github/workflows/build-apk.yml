@@ -82,7 +82,7 @@ jobs:
           html = p.read_text(encoding="utf-8")
           tag = '<script src="./native-bridge.js"></script>'
           if tag not in html:
-              html = html.replace("</body>", f"  {tag}\\n</body>")
+              html = html.replace("</body>", f"  {tag}\n</body>")
           p.write_text(html, encoding="utf-8")
           PY
 

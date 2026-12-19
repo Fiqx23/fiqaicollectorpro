@@ -97,7 +97,7 @@ jobs:
 
           # Insert after the unique viewport meta tag in the real document head.
           # Do not search for closing head/body tags; those also occur in PDF template literals.
-          html = html.replace(head_anchor, head_anchor + "\\n  " + bridge_tag, 1)
+          html = html.replace(head_anchor, head_anchor + "\n  " + bridge_tag, 1)
           # Capacitor serves the app from https://localhost. Do not register the
           # website PWA service worker in the native WebView, where it can keep
           # stale app-shell files and mask newly packaged assets. GitHub Pages

@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - fix/android-webview-packaging
     paths:
       - "index.html"
       - "native-bridge.js"

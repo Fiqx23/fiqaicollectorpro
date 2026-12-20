@@ -318,7 +318,7 @@
     z-index: 45;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.24s ease;
+    transition: opacity 0.14s ease;
   }
   .sidebar-backdrop.open {
     opacity: 1;
@@ -335,7 +335,7 @@
     flex-direction: column;
     flex-shrink: 0;
     z-index: 50;
-    transition: transform 0.26s cubic-bezier(0.2, 0, 0, 1), width 0.24s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease;
+    transition: transform 0.14s cubic-bezier(0.2, 0, 0, 1), width 0.16s cubic-bezier(0.2, 0, 0, 1), opacity 0.12s ease;
     overflow: hidden;
   }
   @media (min-width: 769px) {
@@ -694,7 +694,7 @@
     flex-direction: column;
     align-items: flex-end;
     gap: calc(10px * var(--ui-scale));
-    transition: transform 0.22s cubic-bezier(0.2, 0, 0, 1), opacity 0.2s ease;
+    transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1), opacity 0.15s ease;
   }
   body.editing-focus .fab-cluster,
   body.reading-focus .fab-cluster {
@@ -742,7 +742,7 @@
     opacity: 0;
     pointer-events: none;
     transform: translateY(8px);
-    transition: opacity 0.22s ease, transform 0.22s ease;
+    transition: opacity 0.15s ease, transform 0.15s ease;
   }
   .scroll-fab.visible {
     opacity: 0.96;
@@ -792,7 +792,7 @@
     flex-direction: column;
     box-shadow: var(--shadow-lg);
     padding-bottom: calc(16px + var(--safe-bottom));
-    animation: sheetSlideUp 0.24s cubic-bezier(0.2, 0, 0, 1);
+    animation: sheetSlideUp 0.16s cubic-bezier(0.2, 0, 0, 1);
     will-change: transform;
   }
   @keyframes sheetSlideUp {

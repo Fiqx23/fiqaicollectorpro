@@ -176,7 +176,8 @@
     gap: calc(6px * var(--ui-scale));
     flex-shrink: 0;
     white-space: nowrap;
-    transition: transform 0.12s cubic-bezier(0.2, 0, 0, 1), background-color 0.15s ease, box-shadow 0.15s ease;
+    touch-action: manipulation;
+    transition: transform 0.08s cubic-bezier(0.2, 0, 0, 1), background-color 0.1s ease;
   }
   button:active { transform: scale(0.95); }
   button:disabled { opacity: 0.45; pointer-events: none; }
@@ -312,13 +313,11 @@
   .sidebar-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.55);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
+    background: rgba(0, 0, 0, 0.58);
     z-index: 45;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.14s ease;
+    transition: opacity 0.09s ease;
   }
   .sidebar-backdrop.open {
     opacity: 1;
@@ -335,7 +334,7 @@
     flex-direction: column;
     flex-shrink: 0;
     z-index: 50;
-    transition: transform 0.14s cubic-bezier(0.2, 0, 0, 1), width 0.16s cubic-bezier(0.2, 0, 0, 1), opacity 0.12s ease;
+    transition: transform 0.09s cubic-bezier(0.2, 0, 0, 1), opacity 0.08s ease;
     overflow: hidden;
   }
   @media (min-width: 769px) {
@@ -360,7 +359,7 @@
       padding-top: var(--safe-top);
       padding-bottom: var(--safe-bottom);
     }
-    .sidebar.open { transform: translateX(0); }
+    .sidebar.open { transform: translateX(0); will-change: transform; }
   }
 
   .drawer-header {
@@ -694,7 +693,7 @@
     flex-direction: column;
     align-items: flex-end;
     gap: calc(10px * var(--ui-scale));
-    transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1), opacity 0.15s ease;
+    transition: transform 0.1s cubic-bezier(0.2, 0, 0, 1), opacity 0.1s ease;
   }
   body.editing-focus .fab-cluster,
   body.reading-focus .fab-cluster {
@@ -742,7 +741,7 @@
     opacity: 0;
     pointer-events: none;
     transform: translateY(8px);
-    transition: opacity 0.15s ease, transform 0.15s ease;
+    transition: opacity 0.1s ease, transform 0.1s ease;
   }
   .scroll-fab.visible {
     opacity: 0.96;
@@ -772,9 +771,7 @@
   .sheet-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.62);
-    backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
+    background: rgba(0, 0, 0, 0.64);
     display: none;
     justify-content: center;
     align-items: flex-end;
@@ -792,7 +789,9 @@
     flex-direction: column;
     box-shadow: var(--shadow-lg);
     padding-bottom: calc(16px + var(--safe-bottom));
-    animation: sheetSlideUp 0.16s cubic-bezier(0.2, 0, 0, 1);
+    animation: sheetSlideUp 0.1s cubic-bezier(0.2, 0, 0, 1);
+  }
+  .sheet-overlay.open .bottom-sheet {
     will-change: transform;
   }
   @keyframes sheetSlideUp {
@@ -894,10 +893,8 @@
     z-index: 220;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 0.14s ease, transform 0.14s ease;
+    transition: opacity 0.1s ease, transform 0.1s ease;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
   }
   .pinch-hud.active {
     opacity: 1;
@@ -2054,7 +2051,7 @@ function initAndroidGestures() {
     handle.addEventListener('touchend', () => {
       if (!dragging) return;
       dragging = false;
-      sheet.style.transition = 'transform 0.2s cubic-bezier(0.2, 0, 0, 1)';
+      sheet.style.transition = 'transform 0.12s cubic-bezier(0.2, 0, 0, 1)';
       if (currentY > 90) {
         const overlay = sheet.closest('.sheet-overlay');
         sheet.style.transform = 'translateY(100%)';
@@ -2062,7 +2059,7 @@ function initAndroidGestures() {
           if (overlay) overlay.classList.remove('open');
           sheet.style.transform = '';
           sheet.style.transition = '';
-        }, 180);
+        }, 110);
       } else {
         sheet.style.transform = '';
       }

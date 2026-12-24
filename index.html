@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#141821">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="AI Collector Pro">
-<title>AI Collector Pro</title>
+<meta name="apple-mobile-web-app-title" content="FiqxNotes">
+<title>FiqxNotes</title>
 <link id="pwaManifestLink" rel="manifest" href="./manifest.json">
 <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%230f172a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='115' fill='url(%23g)'/%3E%3Crect x='96' y='88' width='320' height='352' rx='36' fill='%231e293b' stroke='%233b82f6' stroke-width='16'/%3E%3Crect x='176' y='56' width='160' height='56' rx='18' fill='%233b82f6'/%3E%3Crect x='144' y='168' width='180' height='26' rx='13' fill='%23fde047'/%3E%3Crect x='144' y='224' width='224' height='22' rx='11' fill='%23e2e8f0'/%3E%3Crect x='144' y='272' width='200' height='22' rx='11' fill='%2394a3b8'/%3E%3Crect x='144' y='320' width='140' height='26' rx='13' fill='%234ade80'/%3E%3Ccircle cx='376' cy='364' r='54' fill='%232563eb' stroke='%23ffffff' stroke-width='12'/%3E%3Cpath d='M376 334v60M346 364h60' stroke='%23ffffff' stroke-width='14' stroke-linecap='round'/%3E%3C/svg%3E">
 <link id="pngFavicon32" rel="icon" type="image/png" sizes="32x32" href="">
@@ -607,6 +607,7 @@
     padding: 14px;
     font-family: var(--doc-font-family);
     font-size: var(--doc-font-size);
+    font-weight: 700;
     line-height: var(--doc-line-height);
     resize: vertical;
   }
@@ -618,9 +619,13 @@
   .md-view {
     font-family: var(--doc-font-family);
     font-size: var(--doc-font-size);
+    font-weight: 700;
     line-height: var(--doc-line-height);
     text-align: var(--doc-text-align);
     word-break: break-word;
+  }
+  .md-view strong, .md-view b {
+    font-weight: 900;
   }
   .md-view .arabic-auto {
     font-family: "Amiri", "Scheherazade New", "Noto Naskh Arabic", "Traditional Arabic", "Arabic Typesetting", serif;
@@ -1157,7 +1162,7 @@
       <div class="drawer-header">
         <div class="drawer-brand">
           <span class="drawer-brand-dot"></span>
-          <span>AI Collector Pro</span>
+          <span>FiqxNotes</span>
         </div>
         <button class="btn-sm btn-danger" onclick="removeCurrentTopic()" title="Hapus Bab Aktif" aria-label="Hapus Bab Aktif">
           <svg class="m3-icon m3-icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
@@ -1539,7 +1544,7 @@ let state = {
           time: 'Aktif',
           isOpen: true,
           isEditing: false,
-          content: `### AI Collector Pro — Tampilan Android Native\n\n1. **Ergonomi Satu Tangan:** Tombol **Paste AI**, **Baru**, dan **Pengaturan** kini berada di area bawah layar agar mudah dijangkau ibu jari.\n2. **Gestur Khas Android:** Usap layar dari tepi kiri untuk membuka daftar Bab, tarik puncak layar ke bawah untuk *Quick Paste*, atau cubit 2 jari untuk mengatur ukuran teks.\n\n- ==Stabilo Kuning untuk poin penting==\n- ++Stabilo Hijau untuk kesimpulan valid++\n- !!Stabilo Merah untuk catatan kritis!!`
+          content: `### FiqxNotes — Tampilan Android Native\n\n1. **Ergonomi Satu Tangan:** Tombol **Paste AI**, **Baru**, dan **Pengaturan** kini berada di area bawah layar agar mudah dijangkau ibu jari.\n2. **Gestur Khas Android:** Usap layar dari tepi kiri untuk membuka daftar Bab, tarik puncak layar ke bawah untuk *Quick Paste*, atau cubit 2 jari untuk mengatur ukuran teks.\n\n- ==Stabilo Kuning untuk poin penting==\n- ++Stabilo Hijau untuk kesimpulan valid++\n- !!Stabilo Merah untuk catatan kritis!!`
         }
       ]
     }
@@ -1786,8 +1791,8 @@ function initDynamicPWAIcon() {
     if (manifestLink && window.URL && URL.createObjectURL) {
       const startUrl = window.location.href.split('#')[0];
       const dynamicManifest = {
-        name: 'AI Collector Pro',
-        short_name: 'AI Collector',
+        name: 'FiqxNotes',
+        short_name: 'FiqxNotes',
         description: 'Penyimpan & pembaca catatan AI offline-first dengan stabilo dan sinkronisasi.',
         start_url: startUrl,
         scope: './',
@@ -3285,10 +3290,9 @@ PULL AKAN MENIMPA SELURUH DATA LOKAL perangkat ini. Pastikan data lokal sudah di
    8. EXPORT / IMPORT & PWA INSTALLER
    ========================================================= */
 async function triggerUniversalDownload(filename, content, mimeType) {
-  // APK Android: gunakan penyimpanan native dan Android Sharesheet.
+  // APK Android: simpan langsung ke Documents/FiqxNotes atau Sharesheet fallback.
   if (window.NativeExportBridge && typeof window.NativeExportBridge.shareTextFile === 'function') {
-    await window.NativeExportBridge.shareTextFile(filename, content, mimeType);
-    return true;
+    return await window.NativeExportBridge.shareTextFile(filename, content, mimeType);
   }
 
   // Web/PWA: pertahankan mekanisme unduhan browser.
@@ -3304,20 +3308,22 @@ async function triggerUniversalDownload(filename, content, mimeType) {
   } finally {
     setTimeout(() => URL.revokeObjectURL(url), 1500);
   }
-  return true;
+  return { saved: false, browser: true };
 }
 
 async function saveBackupJSON() {
   try {
-    await triggerUniversalDownload('Koleksi-AI.json', JSON.stringify(state, null, 2), 'application/json');
-    showToast(window.NativeExportBridge ? 'Menu simpan/berbagi JSON dibuka.' : 'File .json diunduh!');
+    const res = await triggerUniversalDownload('FiqxNotes-Backup.json', JSON.stringify(state, null, 2), 'application/json');
+    if (res && res.saved && res.path) showToast('Tersimpan di ' + res.path);
+    else if (res && res.canceled) showToast('Penyimpanan dibatalkan.');
+    else showToast(window.NativeExportBridge ? 'Menu simpan/berbagi JSON dibuka.' : 'File .json diunduh!');
   } catch (err) {
     console.error('Ekspor JSON gagal:', err);
     showToast('Ekspor JSON gagal: ' + (err.message || 'Terjadi kesalahan'));
   }
 }
 
-function sanitizeExportFilename(name, fallback = 'Catatan_AI') {
+function sanitizeExportFilename(name, fallback = 'Catatan_FiqxNotes') {
   const clean = String(name || '').trim().replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, '_').slice(0, 64);
   return clean || fallback;
 }
@@ -3364,8 +3370,10 @@ async function exportMarkdown(clipId = null) {
     const title = c.title || 'Bagian_Catatan';
     const md = `# ${title}\n\n${c.content || ''}\n`;
     try {
-      await triggerUniversalDownload(`${sanitizeExportFilename(title, 'Bagian_AI')}.md`, md, 'text/markdown');
-      showToast(window.NativeExportBridge ? 'Menu simpan/berbagi Markdown dibuka.' : 'File .MD bagian ini diunduh!');
+      const res = await triggerUniversalDownload(`${sanitizeExportFilename(title, 'Bagian_FiqxNotes')}.md`, md, 'text/markdown');
+      if (res && res.saved && res.path) showToast('Tersimpan di ' + res.path);
+      else if (res && res.canceled) showToast('Penyimpanan dibatalkan.');
+      else showToast(window.NativeExportBridge ? 'Menu simpan/berbagi Markdown dibuka.' : 'File .MD bagian ini diunduh!');
     } catch (err) {
       console.error('Ekspor Markdown gagal:', err);
       showToast('Ekspor .MD gagal: ' + (err.message || 'Terjadi kesalahan'));
@@ -3376,8 +3384,10 @@ async function exportMarkdown(clipId = null) {
   let md = `# ${t.title}\n\n`;
   t.clips.forEach((c, i) => { md += `## ${i + 1}. ${c.title}\n\n${c.content}\n\n---\n\n`; });
   try {
-    await triggerUniversalDownload(`${sanitizeExportFilename(t.title, 'Bab_AI')}.md`, md, 'text/markdown');
-    showToast(window.NativeExportBridge ? 'Menu simpan/berbagi Markdown dibuka.' : 'File .MD seluruh bab diunduh!');
+    const res = await triggerUniversalDownload(`${sanitizeExportFilename(t.title, 'Bab_FiqxNotes')}.md`, md, 'text/markdown');
+    if (res && res.saved && res.path) showToast('Tersimpan di ' + res.path);
+    else if (res && res.canceled) showToast('Penyimpanan dibatalkan.');
+    else showToast(window.NativeExportBridge ? 'Menu simpan/berbagi Markdown dibuka.' : 'File .MD seluruh bab diunduh!');
   } catch (err) {
     console.error('Ekspor Markdown gagal:', err);
     showToast('Ekspor .MD gagal: ' + (err.message || 'Terjadi kesalahan'));
@@ -3413,16 +3423,16 @@ async function exportPDF(clipId = null) {
         <div class="md-view">${renderMarkdown(c.content)}</div>
       </section>
     `;
-    document.title = `${clipTitle} - AI Collector Pro`;
+    document.title = `${clipTitle} - FiqxNotes`;
     try {
       if (window.NativeExportBridge && typeof window.NativeExportBridge.printHtmlDocument === 'function') {
-        const styles = Array.from(document.querySelectorAll('style')).map(el => el.textContent).join('\\n');
+        const styles = Array.from(document.querySelectorAll('style')).map(el => el.textContent).join('\n');
         const nativeHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${styles}
           @page { margin: 14mm 12mm; }
           html, body { display:block!important; height:auto!important; overflow:visible!important; background:#fff!important; color:#111827!important; font-family:Arial,sans-serif; }
           #printContainerEl { display:block!important; width:100%; color:#111827!important; }
         </style></head><body><main id="printContainerEl">${container.innerHTML}</main></body></html>`;
-        await window.NativeExportBridge.printHtmlDocument(`${sanitizeExportFilename(clipTitle, 'Bagian_AI')}.pdf`, nativeHtml);
+        await window.NativeExportBridge.printHtmlDocument(`${sanitizeExportFilename(clipTitle, 'Bagian_FiqxNotes')}.pdf`, nativeHtml);
         showToast('Dialog cetak Android dibuka. Pilih Simpan sebagai PDF.');
       } else {
         window.print();
@@ -3450,16 +3460,16 @@ async function exportPDF(clipId = null) {
     ${sections}
   `;
 
-  document.title = t.title ? `${t.title} - AI Collector Pro` : 'AI Collector Pro';
+  document.title = t.title ? `${t.title} - FiqxNotes` : 'FiqxNotes';
   try {
     if (window.NativeExportBridge && typeof window.NativeExportBridge.printHtmlDocument === 'function') {
-      const styles = Array.from(document.querySelectorAll('style')).map(el => el.textContent).join('\\n');
+      const styles = Array.from(document.querySelectorAll('style')).map(el => el.textContent).join('\n');
       const nativeHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><style>${styles}
         @page { margin: 14mm 12mm; }
         html, body { display:block!important; height:auto!important; overflow:visible!important; background:#fff!important; color:#111827!important; font-family:Arial,sans-serif; }
         #printContainerEl { display:block!important; width:100%; color:#111827!important; }
       </style></head><body><main id="printContainerEl">${container.innerHTML}</main></body></html>`;
-      await window.NativeExportBridge.printHtmlDocument(`${sanitizeExportFilename(t.title, 'Bab_AI')}.pdf`, nativeHtml);
+      await window.NativeExportBridge.printHtmlDocument(`${sanitizeExportFilename(t.title, 'Bab_FiqxNotes')}.pdf`, nativeHtml);
       showToast('Dialog cetak Android dibuka. Pilih Simpan sebagai PDF.');
     } else {
       window.print();
@@ -3475,7 +3485,7 @@ function exportActivePDF() {
 }
 
 window.addEventListener('afterprint', () => {
-  document.title = 'AI Collector Pro';
+  document.title = 'FiqxNotes';
   const container = document.getElementById('printContainerEl');
   if (container) container.innerHTML = '';
 });

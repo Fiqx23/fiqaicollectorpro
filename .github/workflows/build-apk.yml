@@ -13,6 +13,7 @@ on:
       - "sw.js"
       - "icon-192.png"
       - "icon-512.png"
+      - "fonts/**"
       - ".github/workflows/build-apk.yml"
 
 permissions:
@@ -76,6 +77,7 @@ jobs:
 
           mkdir -p www assets
           cp index.html manifest.json sw.js icon-192.png icon-512.png www/
+          cp -r fonts www/
           npx esbuild native-bridge.js --bundle --format=iife --platform=browser --outfile=www/native-bridge.js
 
           # Modify ONLY the Android staging copy. The repository index.html used

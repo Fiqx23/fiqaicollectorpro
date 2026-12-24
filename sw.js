@@ -1,4 +1,4 @@
-/* AI Collector Pro: offline-first app shell.
+/* FiqxNotes: offline-first app shell.
  * Only same-origin static app assets are cached. Auth and Storage API requests
  * are always network-only and are never stored in Cache Storage.
  */
@@ -70,7 +70,7 @@ self.addEventListener('fetch', (event) => {
         const cache = await caches.open(SHELL_CACHE);
         return (await cache.match('./index.html')) ||
                (await cache.match('./')) ||
-               new Response('AI Collector Pro belum tersimpan untuk offline. Buka halaman saat online satu kali terlebih dahulu.', {
+               new Response('FiqxNotes belum tersimpan untuk offline. Buka halaman saat online satu kali terlebih dahulu.', {
                  status: 503,
                  headers: { 'Content-Type': 'text/plain; charset=utf-8' }
                });

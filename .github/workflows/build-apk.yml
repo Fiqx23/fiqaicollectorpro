@@ -43,10 +43,10 @@ jobs:
         run: |
           cat > package.json <<'EOF'
           {
-            "name": "ai-collector-pro-android",
+            "name": "fiqxnotes-android",
             "version": "1.0.0",
             "private": true,
-            "description": "Android wrapper for AI Collector Pro HTML app",
+            "description": "Android wrapper for FiqxNotes HTML app",
             "dependencies": {
               "@capacitor/android": "^6.2.1",
               "@capacitor/core": "^6.2.1",
@@ -65,7 +65,7 @@ jobs:
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "id.fiqx23.aicollectorpro",
-            "appName": "AI Collector Pro",
+            "appName": "FiqxNotes",
             "webDir": "www",
             "bundledWebRuntime": false
           }
@@ -155,7 +155,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: AI-Collector-Pro-debug-APK
+          name: FiqxNotes-debug-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14

@@ -1,7 +1,7 @@
 {
-  "name": "AI Collector Pro",
-  "short_name": "AI Collector",
-  "description": "Penyimpanan lokal koleksi teks AI dengan sinkronisasi cloud opsional.",
+  "name": "FiqxNotes",
+  "short_name": "FiqxNotes",
+  "description": "Aplikasi catatan lokal dengan sinkronisasi cloud opsional.",
   "lang": "id",
   "start_url": "./",
   "scope": "./",

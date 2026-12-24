@@ -14,6 +14,13 @@
 <link id="pngFavicon192" rel="icon" type="image/png" sizes="192x192" href="">
 <link id="appleTouchIcon" rel="apple-touch-icon" href="">
 <style>
+  @font-face {
+    font-family: 'FiqxSlab';
+    src: url('./fonts/RobotoSlab.ttf') format('truetype');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+  }
   :root {
     --doc-font-size: 15px;
     --arabic-font-scale: 1.32;
@@ -1353,7 +1360,7 @@
           <div class="option-grid">
             <button class="opt-btn" data-font-opt="sans" style="font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;" onclick="haptic(); setFontFamily('sans')">Sans Modern</button>
             <button class="opt-btn" data-font-opt="serif" style="font-family:Georgia, 'Noto Serif', 'Droid Serif', serif;" onclick="haptic(); setFontFamily('serif')">Serif Buku</button>
-            <button class="opt-btn" data-font-opt="condensed" style="font-family:'Roboto Condensed', 'Arial Narrow', sans-serif-condensed, sans-serif;" onclick="haptic(); setFontFamily('condensed')">Ringkas</button>
+            <button class="opt-btn" data-font-opt="slab" style="font-family:'FiqxSlab', Georgia, serif;" onclick="haptic(); setFontFamily('slab')">Roboto Slab</button>
             <button class="opt-btn" data-font-opt="mono" style="font-family:ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;" onclick="haptic(); setFontFamily('mono')">Monospace</button>
           </div>
         </div>
@@ -1512,7 +1519,7 @@ const IDB_STORE = 'kv';
 const FONT_STACKS = {
   sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
   serif: 'Georgia, "Noto Serif", "Droid Serif", "Times New Roman", serif',
-  condensed: '"Roboto Condensed", "Arial Narrow", sans-serif-condensed, sans-serif',
+  slab: '"FiqxSlab", Georgia, serif',
   mono: 'ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace'
 };
 const THEME_COLORS = {
@@ -2751,7 +2758,7 @@ function onSearchInput(q) {
 
 function applyDisplaySettings() {
   const theme = THEME_COLORS[state.theme] ? state.theme : 'dark';
-  const rawFont = state.fontFamily === 'humanist' ? 'condensed' : state.fontFamily;
+  const rawFont = (state.fontFamily === 'humanist' || state.fontFamily === 'condensed') ? 'slab' : state.fontFamily;
   const fontKey = FONT_STACKS[rawFont] ? rawFont : 'sans';
   const lineHeight = Number(state.lineHeight) || 1.72;
   const maxWidth = state.maxWidth && state.maxWidth !== 'full' ? state.maxWidth : '100%';
@@ -2774,7 +2781,7 @@ function applyDisplaySettings() {
 
 function renderDisplayModalState() {
   const theme = THEME_COLORS[state.theme] ? state.theme : 'dark';
-  const rawFont = state.fontFamily === 'humanist' ? 'condensed' : state.fontFamily;
+  const rawFont = (state.fontFamily === 'humanist' || state.fontFamily === 'condensed') ? 'slab' : state.fontFamily;
   const fontKey = FONT_STACKS[rawFont] ? rawFont : 'sans';
   const lh = String(Number(state.lineHeight) || 1.72);
   const mw = state.maxWidth || 'full';

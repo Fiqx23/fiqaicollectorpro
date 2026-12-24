@@ -3,14 +3,15 @@
  * are always network-only and are never stored in Cache Storage.
  */
 const CACHE_PREFIX = 'ai-collector-pro-shell-';
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const SHELL_CACHE = CACHE_PREFIX + CACHE_VERSION;
 const APP_SHELL = [
   './',
   './index.html',
   './manifest.json',
   './icon-192.png',
-  './icon-512.png'
+  './icon-512.png',
+  './fonts/RobotoSlab.ttf'
 ];
 
 self.addEventListener('install', (event) => {
